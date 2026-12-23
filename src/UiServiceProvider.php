@@ -17,10 +17,31 @@ class UiServiceProvider extends PackageServiceProvider
             ->hasAssets();
     }
 
+    public function packageRegistered(): void
+    {
+        // Register before Flux's built-in views, respecting apps with a published copy button.
+        $this->app->booting(function (): void {
+            if (! is_file(resource_path('views/flux/input/copyable.blade.php'))) {
+                Blade::anonymousComponentPath($this->fluxPath(), 'flux');
+            }
+        });
+    }
+
+    private function fluxPath(): string
+    {
+        return dirname(__DIR__).'/resources/flux';
+    }
+
     public function packageBooted(): void
     {
         $this->bootComponentPath();
         $this->bootTagCompiler();
+
+        if ($this->app->runningInConsole()) {
+            $this->publishes([
+                $this->fluxPath() => resource_path('views/flux'),
+            ], 'mach3ui-copyable');
+        }
     }
 
     protected function bootComponentPath(): void

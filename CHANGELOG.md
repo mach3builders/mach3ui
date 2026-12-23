@@ -2,6 +2,10 @@
 
 All notable changes to `mach3ui` will be documented in this file.
 
+## [Unreleased]
+
+- Added Lucide clipboard icons, a native tooltip and success and failure handling to Flux copyable inputs. An explicit `data-copy-focus` target receives focus after a successful copy. Updated M3-102 and M3-104.
+
 ## [5.1.1] - 2026-11-04
 
 ### Added

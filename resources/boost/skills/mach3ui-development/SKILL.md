@@ -34,7 +34,7 @@ Alle routes verwijzen naar hoofdstukken in [hetzelfde handboek](references/ui-ha
 | --- | --- |
 | Shell, sidebar, breadcrumbs, tabs, layouts | Layouts, Structuur, Navigatie; M3-001–M3-012; betrokken Maatvoering en Ruimteregels |
 | Tabellen, cards, toolbars, zoeken, filters, paginatie | Overzichten, Lijsttoestanden, Compositieafspraken; M3-013–M3-056; M3-014, M3-017–M3-018, M3-168 |
-| Formulieren, upload, kopiëren en bijzondere inputwaarden | Invoer; M3-057–M3-069; M3-104, M3-127–M3-129 |
+| Formulieren, upload, kopiëren en bijzondere inputwaarden | Invoer; M3-057–M3-069; M3-102, M3-104, M3-127–M3-129 |
 | Callouts, notificaties, laden en processtatus | Callouts, Toestanden, Workflows; M3-070–M3-081, M3-118–M3-124, M3-139 |
 | Modals, drawers, verwijderen, focus en sluiten | Modals, Handelingen, Interactie; M3-082–M3-112; M3-133–M3-135, M3-183–M3-189 |
 | Wizard en import | Workflows; M3-119–M3-120, inclusief de compacte Flux Timeline en muted lijnen |
@@ -50,4 +50,5 @@ Zie [Mach3UI Reference](references/mach3ui-guide.md) voor de packagecomponenten 
 - Gebruik `ui:` voor Mach3UI en `flux:` voor Flux. Maak geen zelfstandig alternatief voor een bestaande component.
 - `ui:section` rendert de veldcard zelf. Een veldgroeptitel staat erbuiten; in smalle overlays gebruik je de gestapelde variant. `ui:box title` is geen vervanging voor een formulierveldgroep.
 - Gebruik Blade-bindingen alleen op componenttags, niet op gewone HTML-attributen. Gebruik de bestaande vertaalstructuur; modalacties gebruiken een algemeen werkwoord, de modaltitel noemt het onderwerp.
-- Geen vendorwijzigingen. Ontbrekende centrale ondersteuning (bijvoorbeeld Lucide binnen native componenten of het afgesproken copyable-gedrag) is gedeeld componentwerk, geen reden om een component per scherm na te bouwen. Handboekregels beschrijven het doel; controleer de daadwerkelijke implementatiestatus.
+- Gebruik voor kopiëren de gedeelde Flux-partial in `resources/flux/input/copyable.blade.php` (M3-104, M3-213). Koppel een bevestigingsveld via `data-copy-focus` aan het veld-ID (M3-102). Controleer de groene Lucide-bevestiging, focus na succes, behoud van de invoer en het foutpad. Controleer of een gepubliceerde app-override de packageversie vervangt.
+- Geen vendorwijzigingen. Ontbrekende centrale ondersteuning (bijvoorbeeld Lucide binnen native componenten) is gedeeld componentwerk, geen reden om een component per scherm na te bouwen. Handboekregels beschrijven het doel; controleer de daadwerkelijke implementatiestatus.
