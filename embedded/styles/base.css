@@ -1,7 +1,12 @@
-:where([data-mach3-ui]) {
-    margin: 0;
+/* Some hosts set the body font directly. Keep the card independent of it. */
+:where([data-mach3-ui]),
+[data-mach3-ui] main {
     font: 15px/1.5 system-ui, sans-serif;
     color: var(--ink);
+}
+
+:where([data-mach3-ui]) {
+    margin: 0;
     box-sizing: border-box;
 
     * {

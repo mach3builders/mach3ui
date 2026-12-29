@@ -63,10 +63,13 @@ try {
             --font-sans: monospace;
             color-scheme: ${theme === 'light' ? 'dark' : 'light'};
         `;
+        document.body.style.fontFamily = 'monospace';
+        document.body.style.color = 'lime';
         check(palette() === expected, 'host styles ignored in '+theme);
         const style = getComputedStyle(panel);
         check(style.colorScheme === theme, 'explicit theme '+theme);
         check(style.backgroundColor === (theme === 'dark' ? 'rgb(38, 38, 38)' : 'rgb(255, 255, 255)'), 'panel '+theme);
+        document.body.removeAttribute('style');
         root.removeAttribute('style');
         for (const product of ['builders','blocks','cart','traffic','agent']) {
             host.dataset.product = product;
