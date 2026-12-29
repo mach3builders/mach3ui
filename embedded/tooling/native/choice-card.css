@@ -1,0 +1,30 @@
+:where([data-mach3-ui]) {
+    .choice-icon {
+        width: 18px;
+    }
+    button.choice-card {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        align-content: center;
+        min-height: var(--choice-height);
+        overflow-wrap: anywhere;
+    }
+    button.choice-card:has(.choice-icon) {
+        grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+    button.choice-card:has(.choice-description) {
+        align-content: start;
+    }
+    button.choice-card::after {
+        pointer-events: none;
+    }
+    .grid button.choice-card {
+        min-height: 72px;
+    }
+    @media (max-width: 540px) {
+        .grid button.choice-card {
+            min-height: 60px;
+        }
+    }
+}

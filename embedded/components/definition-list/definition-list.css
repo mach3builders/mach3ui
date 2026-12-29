@@ -1,9 +1,9 @@
 :where([data-mach3-ui]) {
     .recap {
         display: grid;
-        gap: 10px;
-        margin: 22px 0 12px;
-        padding: 18px 20px;
+        gap: 12px;
+        margin: 24px 0 16px;
+        padding: 20px;
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: var(--panel-radius);
@@ -27,14 +27,14 @@
     }
     @media (max-width: 440px) {
         .recap {
-            padding: 14px;
+            padding: 16px;
             font-size: 13px;
         }
     }
     @media (max-width: 350px) {
         .recap > div {
             grid-template-columns: 1fr;
-            gap: 1px;
+            gap: 4px;
         }
     }
 }

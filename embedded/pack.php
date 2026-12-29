@@ -2,6 +2,12 @@
 
 declare(strict_types=1);
 
+// Archive only the isolated candidate. A direct invocation must never
+// overwrite a distribution or skip the visual gate.
+if (basename(dirname(__DIR__)) !== 'build' || ! str_starts_with(basename(__DIR__), 'candidate-')) {
+    throw new RuntimeException('Run composer pack from embedded/ instead.');
+}
+
 // A deterministic Composer artifact, with no framework, dev tools or vendor tree.
 $manifest = json_decode(file_get_contents(__DIR__.'/composer.json'), true, flags: JSON_THROW_ON_ERROR);
 // Development entry points stay in the source checkout.

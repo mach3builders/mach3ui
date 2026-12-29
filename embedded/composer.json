@@ -1,6 +1,6 @@
 {
     "name": "mach3builders/mach3ui-embedded",
-    "version": "1.2.0",
+    "version": "1.3.0-beta.3",
     "description": "Standalone HTML, CSS and JavaScript for embedded Mach3 interfaces",
     "type": "library",
     "license": "MIT",
@@ -14,6 +14,6 @@
     },
     "scripts": {
         "test": "@php tests/components.php",
-        "pack": "@php pack.php"
+        "pack": "node tooling/build.mjs"
     }
 }

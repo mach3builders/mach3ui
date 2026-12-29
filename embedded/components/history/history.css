@@ -1,7 +1,7 @@
 :where([data-mach3-ui]) {
     .history {
         list-style: none;
-        margin: 0 0 20px;
+        margin: 0 0 24px;
         padding: 4px;
         border-radius: var(--panel-radius);
         border: 1px solid var(--line);
@@ -16,7 +16,7 @@
         display: grid;
         grid-template-columns: 16px minmax(0, 1fr) 16px;
         width: 100%;
-        padding: 10px 12px;
+        padding: 12px;
         gap: 12px;
         align-items: start;
         border: none;
@@ -35,7 +35,7 @@
     .past small {
         font-weight: 400;
         line-height: 18px;
-        margin-bottom: 2px;
+        margin-bottom: 4px;
     }
     .past .lucide {
         height: 18px;
@@ -47,9 +47,9 @@
     .history li:has(+ li .past) .past::before {
         content: "";
         position: absolute;
-        top: 31px;
+        top: 34px;
         left: 19px;
-        bottom: -7px;
+        bottom: -8px;
         width: 1px;
         background: var(--line);
     }

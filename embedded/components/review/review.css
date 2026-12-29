@@ -2,16 +2,40 @@
     .review {
         margin: 24px 0;
         max-height: 300px;
-        padding: 4px 6px 4px 4px;
-        margin-inline-start: -4px;
+        padding: 4px;
+        margin-inline: -4px;
         overflow: auto;
         scrollbar-width: thin;
     }
-    .review small:not(.pair small) {
-        margin: 16px 0 4px;
+    .review > small:not(:first-child) {
+        margin: 24px 0 4px;
         font-weight: 600;
     }
-    .review p {
-        margin: 4px 0;
+    .review > p + p {
+        margin-top: 8px;
+    }
+    .review > :first-child {
+        margin-top: 0;
+    }
+    .review > .pair:first-child {
+        padding-top: 0;
+    }
+    .review > .pair:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+    .content > .review {
+        margin-block: 20px;
+    }
+    .content > .assignment {
+        margin-top: 16px;
+    }
+    .content > .assignment summary {
+        min-height: 40px;
+        border-radius: var(--radius);
+    }
+    .content > .assignment .review {
+        margin-inline: -4px;
+        padding-block: 12px 4px;
     }
 }

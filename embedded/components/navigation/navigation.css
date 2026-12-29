@@ -16,7 +16,6 @@
         container-type: inline-size;
     }
     .step-nav:has(.answer-pager, .home:not([hidden])) {
-        margin-block: -8px;
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: var(--radius);
@@ -39,12 +38,13 @@
     }
     .home:has(+ .step-status .answer-pager) {
         position: relative;
-        margin-right: 5px;
+        margin-right: 2px;
+        padding-right: 3px;
     }
     .home:has(+ .step-status .answer-pager)::after {
         content: "";
         position: absolute;
-        right: -3px;
+        right: 0;
         height: 16px;
         border-right: 1px solid var(--line);
     }

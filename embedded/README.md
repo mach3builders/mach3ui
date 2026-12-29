@@ -2,7 +2,7 @@
 
 A standalone document kit for Mach3 embeds (M3-221). It uses native HTML, CSS and ES modules. No service provider, Livewire, Blade runtime, Flux, remote fonts or bundler required. The PHP helper emits trusted local assets. Load it once per document.
 
-The host selects `light` or `dark` with `data-theme` on the document element. Missing or unknown values follow the browser preference. Embedded uses its own Flux Neutral palette and system font, independent of host color and font variables. Controls are black in light mode and white in dark mode. Original product artwork and destructive actions keep their own colors.
+The host selects `light` or `dark` with `data-theme` on the document element. Missing or unknown values follow the browser preference. Embedded uses its own Flux Neutral palette and bundled Inter Latin in the generated distribution, independent of host color and font variables. Controls are black in light mode and white in dark mode. Original product artwork and destructive actions keep their own colors.
 
 ```php
 <?php use Mach3Builders\Embedded\Ui; ?>
@@ -66,6 +66,55 @@ All selectors are scoped to the opted-in body. Keep application messages and dom
 - stepPager takes items with caption, label and display, an index, localized label and labels, listId, container and onSelect/onReturn/onResize callbacks. Keep the container and the returned nav together when restoring a draft.
 - Use definition rows in a dl.recap and reviewRow in .review. Bind onResize to disclosure when the host needs resize notifications.
 
-## Distribution
+## Local builds
 
-Run composer test here and the regular Composer tests in the parent project independently. For the optional browser checks, make playwright-core available to Node, install its matching Chrome for Testing and run `sh tests/browser.sh` from this directory. The test uses chromium.executablePath() and an isolated profile. Run composer pack with ext-zip to package only the manifest, docs, PHP helper and browser assets. Copy the generated zip to the consuming application's Composer artifact directory and update only mach3builders/mach3ui-embedded. Bump the embedded manifest version on every release and keep published archives immutable. No package registry or sibling checkout is required on the application server. The parent package and its version remain independent.
+From the Mach3UI source checkout, install the normal Composer development dependencies
+(including access to Flux Pro), Node 24 dependencies with `npm ci`, PHP ext-zip and
+the browser with `node node_modules/playwright-core/cli.js install chromium --no-shell`.
+All subsequent builds run locally without GitHub, network services or a running Laravel server.
+
+- `npm run embedded:dev` watches components, tooling, views, Flux and theme changes. Open
+  `embedded/build/comparison/preview.html` and refresh after the check completes.
+- `composer embedded:check` renders the installed Blade views and compares them with the
+  native controls. Inspect `embedded/build/comparison/index.html` and `results.json`.
+- `composer embedded:build` also creates a versioned Composer ZIP in `embedded/build/`.
+  `composer pack` inside `embedded/` uses the same checks. Identical builds reuse the same
+  archive. For changed content first increment the version in `embedded/composer.json`.
+  No deployment or consumer update is performed.
+
+### Components and references
+
+The isolated build renders the installed Blade views via Testbench. The generator
+extracts variant classes, converts the radio and checkbox structures to native slots
+and compiles scoped CSS with Tailwind. No Blade runtime, vendor JavaScript or
+vendor SVGs are included. The original component folders still work without a build.
+The generated package uses `tooling/native/` for the native layout adapters and
+`tooling/compositions.mjs` to map the installed styles to the existing public API.
+
+- Compare buttons, checkboxes, radios, inputs, textareas, headings, text, labels,
+  descriptions, badges, validation and disclosure states against the rendered
+  references at 320 and 704 CSS pixels in light and dark mode. See
+  `embedded/build/comparison/index.html`. The reference uses the agreed Neutral
+  palette, inverse black/white accent, focus ring, Inter Latin and Lucide glyphs.
+  Checked and disabled reference states are set through Flux attributes.
+- Inspect screen compositions at `embedded/build/comparison/screens.html`.
+  These include product cards and branding, workspace, immediate choices,
+  history and navigation, review, summaries, actions, search, numeric fields,
+  errors, loading, login, consent and copy feedback. The public interface
+  contract (M3-221) keeps its responsive layout, compact controls and original
+  artwork. Flux classes supply the underlying control, surface and typography
+  styles. M3-213 keeps the local Lucide sprite and muted icons. The screens are
+  tested through the actual PHP and JavaScript APIs at 320, 390, 560 and 704 CSS
+  pixels in both themes. Layout checks cover spacing between headings, help text,
+  answers and actions, plus footer alignment. They have no one-to-one
+  Flux screen to compare against.
+
+The build blocks packaging on pixel differences in the reference cases, failed
+interaction checks, overflow or missing template coverage. Add a corresponding
+screen case for new templates. The test pages run offline in Chrome for Testing
+and simulate clipboard success and failure. They do not connect to a provider.
+
+Run `composer test` here for the source components and the regular Composer tests in
+the parent project independently. For a release, copy the verified ZIP to the
+consumer's Composer artifact directory and update only mach3builders/mach3ui-embedded.
+The parent package and its version remain independent.

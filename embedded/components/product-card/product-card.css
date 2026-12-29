@@ -8,11 +8,11 @@
         --logo-height: 13px;
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
-        grid-template-rows: 22px auto;
-        gap: 14px 12px;
+        grid-template-rows: minmax(24px, auto) auto;
+        gap: 16px 12px;
         align-items: center;
         align-content: start;
-        padding: 22px 20px;
+        padding: 20px;
         background: var(--panel);
         border: 1px solid var(--line);
         border-radius: var(--panel-radius);
@@ -41,7 +41,7 @@
         }
         .product-card {
             padding: 16px;
-            row-gap: 8px;
+            row-gap: 12px;
         }
     }
     @media (max-width: 359px) {

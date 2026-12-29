@@ -1,5 +1,11 @@
 :where([data-mach3-ui]) {
+    .content > input[inputmode="search"] + p[role="status"] {
+        margin-top: 16px;
+    }
     input[inputmode="search"] ~ .choices {
-        margin-top: 8px;
+        margin-top: 12px;
+    }
+    input[inputmode="search"] + p[role="status"]:not([hidden]) + .choices {
+        display: none;
     }
 }

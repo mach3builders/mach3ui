@@ -10,7 +10,7 @@ function makeCard(type, { name, label, value, description, glyph, checked = fals
         help.id = "m3-description-" + ++descriptionId;
         control.setAttribute("aria-label", label);
         control.setAttribute("aria-describedby", help.id);
-        card.querySelector("[data-label]").append(help);
+        (card.querySelector("[data-m3-text]") ?? card.querySelector("[data-label]")).append(help);
     }
     if (control === card) {
         if (glyph) card.prepend(icon(glyph, "choice-icon"));
