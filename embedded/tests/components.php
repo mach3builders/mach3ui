@@ -44,4 +44,29 @@ foreach (['wordmark', 'icon'] as $method) {
     } catch (InvalidArgumentException) {
     }
 }
+$unsafe = '"><script>alert(1)</script>';
+$code = Ui::codeForm('/login', ['_token' => $unsafe], 'code', 'Code', 24, 'Login', $unsafe);
+$actions = Ui::postActions([
+    ['action' => '/approve', 'fields' => ['token' => $unsafe], 'label' => $unsafe, 'primary' => true],
+]);
+$copy = Ui::copyField($unsafe, $unsafe, $unsafe, $unsafe, $unsafe, $unsafe);
+foreach ([$code, $actions, $copy] as $content) {
+    $html = Ui::page($unsafe, $unsafe, $unsafe, $content, $unsafe);
+    check(! str_contains($html, $unsafe) && str_contains($html, htmlspecialchars($unsafe)), 'Escaped page content');
+    check(! str_contains($html, '{{') && substr_count($html, Ui::styles()) === 1, 'Complete page');
+    check(str_contains($html, '<script') === ($content === $copy), 'Only copy pages need scripts');
+}
+foreach (['//example.org', 'https://example.org', 'javascript:alert(1)', "/\n/other", '/\\example.org'] as $path) {
+    try {
+        Ui::postActions([['action' => $path, 'fields' => [], 'label' => 'Submit']]);
+        throw new RuntimeException('Unexpected form destination');
+    } catch (InvalidArgumentException) {
+    }
+}
+$workspace = Ui::workspace('blocks', 'Workspace', $unsafe, [
+    'product' => 'builders', 'heading' => $unsafe, 'home' => $unsafe,
+    'cards' => [['product' => 'blocks', 'label' => $unsafe]],
+]);
+check(! str_contains($workspace, $unsafe) && ! str_contains($workspace, '{{'), 'Safe workspace');
+check(substr_count($workspace, Ui::sprite()) === 1 && substr_count($workspace, $templates) === 1, 'Single workspace assets');
 echo "Embedded components OK\n";

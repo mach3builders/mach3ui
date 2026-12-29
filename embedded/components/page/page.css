@@ -1,0 +1,28 @@
+:where([data-mach3-ui]).standalone {
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
+    padding-inline: clamp(12px, 4vw, 24px);
+
+    main.panel {
+        width: min(100%, 520px);
+        min-width: 0;
+    }
+    header {
+        justify-content: space-between;
+        --logo-height: 14px;
+    }
+    .badge {
+        color: var(--muted);
+    }
+    .launcher h1 {
+        margin: 32px 0 8px;
+    }
+    .row {
+        margin-top: 24px;
+    }
+    p[role="alert"] {
+        color: var(--error);
+        margin-top: 8px;
+    }
+}

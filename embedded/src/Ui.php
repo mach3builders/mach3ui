@@ -135,4 +135,162 @@ final class Ui
             '{{badge}}' => self::render('badge/badge', ['{{label}}' => htmlspecialchars($badge)]),
         ]);
     }
+
+    /** Page bodies can only be composed from trusted package templates. */
+    private function __construct(
+        private readonly string $content,
+        private readonly string $scripts = '',
+    ) {}
+
+    public static function page(
+        string $title,
+        string $heading,
+        string $description,
+        self $content,
+        ?string $badge = null,
+        string $product = 'builders',
+        string $lang = 'nl',
+    ): string {
+        return self::render('page/page', [
+            '{{lang}}' => htmlspecialchars($lang),
+            '{{title}}' => htmlspecialchars($title),
+            '{{favicon}}' => base64_encode(self::favicon()),
+            '{{styles}}' => self::styles(),
+            '{{logo}}' => self::wordmark($product),
+            '{{badge}}' => $badge === null ? '' : self::render('badge/badge', ['{{label}}' => htmlspecialchars($badge)]),
+            '{{heading}}' => htmlspecialchars($heading),
+            '{{description}}' => htmlspecialchars($description),
+            '{{content}}' => $content->content,
+            '{{scripts}}' => $content->scripts,
+        ]);
+    }
+
+    public static function copyField(
+        string $value,
+        string $label,
+        string $copy,
+        string $copied,
+        string $success,
+        string $fallback,
+    ): self {
+        return new self(self::render('copy-field/copy-field', [
+            '{{value}}' => htmlspecialchars($value),
+            '{{label}}' => htmlspecialchars($label),
+            '{{copy}}' => htmlspecialchars($copy),
+            '{{copied}}' => htmlspecialchars($copied),
+            '{{success}}' => htmlspecialchars($success),
+            '{{fallback}}' => htmlspecialchars($fallback),
+        ]), self::render('copy-field/init', [
+            '{{sprite}}' => self::sprite(),
+            '{{templates}}' => self::templates(),
+            '{{module}}' => self::module(),
+        ]));
+    }
+
+    /** @param array<string, string> $fields */
+    private static function post(string $action, array $fields, string $content): string
+    {
+        // Form destinations must stay on the current origin.
+        if (! preg_match('~^/(?!/)[a-zA-Z0-9._/-]*$~D', $action)) {
+            throw new InvalidArgumentException('Expected a local form path');
+        }
+        $hidden = '';
+        foreach ($fields as $name => $value) {
+            $hidden .= self::render('input/hidden', [
+                '{{name}}' => htmlspecialchars($name),
+                '{{value}}' => htmlspecialchars($value),
+            ]);
+        }
+
+        return self::render('form/post', [
+            '{{action}}' => $action,
+            '{{fields}}' => $hidden,
+            '{{content}}' => $content,
+        ]);
+    }
+
+    private static function submit(string $label, bool $primary): string
+    {
+        return self::render('button/submit', [
+            '{{label}}' => htmlspecialchars($label),
+            '{{primary}}' => $primary ? ' class="primary"' : '',
+        ]);
+    }
+
+    /** @param array<string, string> $fields */
+    public static function codeForm(
+        string $action,
+        array $fields,
+        string $name,
+        string $label,
+        int $length,
+        string $submit,
+        ?string $error = null,
+    ): self {
+        $input = self::render('input/code', [
+            '{{name}}' => htmlspecialchars($name),
+            '{{label}}' => htmlspecialchars($label),
+            '{{length}}' => (string) $length,
+            '{{invalid}}' => $error === null ? '' : ' aria-invalid="true" aria-describedby="code-error"',
+            '{{error}}' => $error === null ? '' : self::render('error/alert', ['{{message}}' => htmlspecialchars($error)]),
+        ]);
+        $row = self::render('actions/row', ['{{actions}}' => self::submit($submit, true)]);
+
+        return new self(self::post($action, $fields, $input.$row));
+    }
+
+    /** @param list<array{action: string, fields: array<string, string>, label: string, primary?: bool}> $actions */
+    public static function postActions(array $actions): self
+    {
+        $forms = '';
+        foreach ($actions as $action) {
+            $forms .= self::post(
+                $action['action'],
+                $action['fields'],
+                self::submit($action['label'], $action['primary'] ?? false),
+            );
+        }
+
+        return new self(self::render('actions/row', ['{{actions}}' => $forms]));
+    }
+
+    /**
+     * @param  array{product: string, heading: string, home: string, cards: list<array{product: string, label: string, badge?: string}>}|null  $launcher
+     */
+    public static function workspace(
+        ?string $product,
+        string $label,
+        string $loading,
+        ?array $launcher = null,
+        string $lang = 'nl',
+    ): string {
+        $welcome = '';
+        if ($launcher !== null) {
+            $cards = '';
+            foreach ($launcher['cards'] as $card) {
+                $cards .= self::productCard($card['product'], $card['label'], $card['badge'] ?? null);
+            }
+            $welcome = self::render('launcher/launcher', [
+                '{{logo}}' => self::wordmark($launcher['product']),
+                '{{product}}' => $launcher['product'],
+                '{{heading}}' => htmlspecialchars($launcher['heading']),
+                '{{cards}}' => $cards,
+            ]);
+        }
+
+        return self::render('workspace/workspace', [
+            '{{sprite}}' => self::sprite(),
+            '{{templates}}' => self::templates(),
+            '{{lang}}' => htmlspecialchars($lang),
+            '{{brand}}' => $product === null ? '' : ' class="panel" data-product="'.htmlspecialchars($product).'"',
+            '{{launcher}}' => $welcome,
+            '{{identity}}' => $product !== null ? self::wordmark($product) : self::render('workspace/identity', [
+                '{{icon}}' => self::icon('layers'),
+                '{{label}}' => htmlspecialchars($label),
+            ]),
+            '{{home}}' => $launcher === null ? '' : self::homeButton($launcher['home']),
+            '{{spinner}}' => self::icon('loader-circle'),
+            '{{loading}}' => self::loadingStatus($loading),
+        ]);
+    }
 }

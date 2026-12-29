@@ -26,8 +26,25 @@ document.querySelector('.content').append(input, button('Wissen', () => { input.
 
 Keep each component in `components/<name>/`. The HTML is the source of the markup.
 Use a sibling CSS file for component styling and JavaScript only for behavior.
-Shared values, themes and layout live in `styles/`. The initial panel, page order,
-copy and callbacks belong to the consumer.
+Shared values, themes and layout live in `styles/`. Use Ui::workspace for the initial panel and optional product launcher.
+The consumer supplies screen order, copy, callbacks and data.
+
+## Standalone pages
+
+Ui::page renders one complete HTML document including the brand header and optional
+badge. Supply a package-generated body with Ui::copyField, Ui::codeForm or
+Ui::postActions. Only the copy field page loads JavaScript. Form actions are
+root-relative paths. The caller supplies all hidden fields (including CSRF and
+method overrides), error text and labels. Keep permissions, tokens and form
+processing in the consuming application. All values are plain text.
+
+For an embedded application the host still owns its protocol wrapper. Include
+Ui::styles in the head, Ui::workspace once and Ui::module before application code.
+The workspace already contains the templates and sprite. Use setFullscreen,
+confirmedHeading and confirmationPrompt for presentation and focus the returned
+heading after mounting it.
+
+## Template conventions
 
 - For browser components, start the HTML file with `<template id="m3-<name>">`.
   Use `component("name")` for one root, or `fragment("name")` for several.
