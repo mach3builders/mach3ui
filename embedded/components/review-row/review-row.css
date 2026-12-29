@@ -1,0 +1,11 @@
+:where([data-mach3-ui]) {
+    .pair {
+        border-bottom: 1px solid var(--line);
+        padding: 12px 0;
+        justify-content: space-between;
+    }
+    .pair button {
+        flex: none;
+        color: var(--accent-content);
+    }
+}

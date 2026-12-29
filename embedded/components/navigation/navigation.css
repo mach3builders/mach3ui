@@ -1,0 +1,91 @@
+:where([data-mach3-ui]) {
+    .step-nav {
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+    }
+    .step-status {
+        color: var(--muted);
+        font-size: 12px;
+        white-space: nowrap;
+        font-weight: 500;
+    }
+    /* The answer controls occupy the status slot without adding a second row. */
+    header:has(.answer-pager, .home:not([hidden])) {
+        flex-wrap: nowrap;
+        container-type: inline-size;
+    }
+    .step-nav:has(.answer-pager, .home:not([hidden])) {
+        margin-block: -8px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 2px;
+    }
+    .answer-pager {
+        display: flex;
+        align-items: center;
+        font-variant-numeric: tabular-nums;
+    }
+    .step-nav .link {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        min-height: 30px;
+        padding: 0;
+        border-radius: 6px;
+        color: var(--muted);
+    }
+    .home:has(+ .step-status .answer-pager) {
+        position: relative;
+        margin-right: 5px;
+    }
+    .home:has(+ .step-status .answer-pager)::after {
+        content: "";
+        position: absolute;
+        right: -3px;
+        height: 16px;
+        border-right: 1px solid var(--line);
+    }
+    .step-nav .link:is(:hover, :focus-visible):enabled {
+        color: var(--ink);
+    }
+    .answer-pager .link:disabled {
+        background: transparent;
+        opacity: 0.35;
+    }
+    .answer-pager .back .lucide {
+        transform: rotate(180deg);
+    }
+    .answer-pager .answers {
+        width: auto;
+        font: inherit;
+        color: var(--quiet);
+        gap: 4px;
+        padding-inline: 5px;
+        min-width: 82px;
+        text-align: center;
+    }
+    .answers .lucide-chevron-down {
+        width: 14px;
+    }
+    @container (max-width: 340px) {
+        .step-nav .link:not(.answers) {
+            width: 24px;
+        }
+        .answer-pager .answers {
+            min-width: 67px;
+            padding-inline: 2px;
+            gap: 1px;
+        }
+    }
+    @container (max-width: 280px) {
+        header .wordmark {
+            --logo-height: 11px;
+        }
+    }
+    .answers[aria-expanded="true"] .lucide-chevron-down {
+        transform: rotate(180deg);
+    }
+}

@@ -1,0 +1,17 @@
+:where([data-mach3-ui]) {
+    .review {
+        margin: 24px 0;
+        max-height: 300px;
+        padding: 4px 6px 4px 4px;
+        margin-inline-start: -4px;
+        overflow: auto;
+        scrollbar-width: thin;
+    }
+    .review small:not(.pair small) {
+        margin: 16px 0 4px;
+        font-weight: 600;
+    }
+    .review p {
+        margin: 4px 0;
+    }
+}

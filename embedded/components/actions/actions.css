@@ -1,0 +1,37 @@
+:where([data-mach3-ui]) {
+    .row {
+        margin-top: 16px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    footer {
+        border-top: 1px solid var(--line);
+        margin-top: 24px;
+        padding-top: 16px;
+        flex-wrap: wrap;
+        gap: 4px;
+    }
+    footer:empty {
+        display: none;
+    }
+    footer .cancel {
+        margin-right: auto;
+    }
+    @media (max-width: 580px) {
+        footer > .link:first-child {
+            margin-left: -4px;
+        }
+        footer .link {
+            padding-inline: 4px;
+        }
+    }
+
+    @media (min-width: 581px) {
+        footer > .link:first-child {
+            margin-left: -8px;
+        }
+        footer > .link:last-child:not(.cancel) {
+            margin-right: -8px;
+        }
+    }
+}

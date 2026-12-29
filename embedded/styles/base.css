@@ -1,0 +1,97 @@
+:where([data-mach3-ui]) {
+    margin: 0;
+    font: 15px/1.5 var(--font-sans, system-ui, sans-serif);
+    color: var(--ink);
+    box-sizing: border-box;
+
+    * {
+        box-sizing: border-box;
+    }
+    h2,
+    p {
+        margin: 0;
+    }
+    main {
+        background: var(--paper);
+        padding: clamp(16px, 4vw, 32px);
+        overflow-wrap: anywhere;
+    }
+    header,
+    footer,
+    .row,
+    .pair {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+    header {
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 24px;
+        flex-wrap: wrap;
+    }
+    h2 {
+        font-size: clamp(18px, 4vw, 23px);
+        line-height: 1.28;
+        letter-spacing: -0.025em;
+        font-weight: 600;
+        text-wrap: pretty;
+        outline: none;
+    }
+    p {
+        color: var(--description);
+        font-size: 14px;
+    }
+    small {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+    }
+    button,
+    input,
+    textarea {
+        font: inherit;
+        color: inherit;
+        border: 1px solid var(--button-line);
+        border-radius: var(--radius);
+        box-shadow: 0 1px 2px var(--shadow);
+    }
+    button:focus-visible,
+    input:focus,
+    textarea:focus {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+    }
+    :disabled {
+        cursor: default;
+        opacity: 0.5;
+        box-shadow: none;
+    }
+    .sr-only {
+        position: absolute;
+        inset: 0 auto auto 0;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+    [hidden] {
+        display: none !important;
+    }
+    .content > p + button {
+        margin-top: 16px;
+    }
+    .content > .row {
+        align-items: stretch;
+    }
+    .content > p:not(.cancel-copy) {
+        margin-top: 8px;
+        color: var(--description);
+    }
+    @media (max-width: 540px) {
+        header {
+            gap: 8px;
+            font-size: 12px;
+        }
+    }
+}

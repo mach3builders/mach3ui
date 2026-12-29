@@ -1,0 +1,10 @@
+:where([data-mach3-ui]) {
+    .choice-mark svg {
+        stroke-width: 2.5;
+        width: 14px;
+        height: 14px;
+    }
+    .choice-input:not(:checked) + .choice-mark svg {
+        visibility: hidden;
+    }
+}

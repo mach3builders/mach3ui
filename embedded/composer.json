@@ -1,0 +1,19 @@
+{
+    "name": "mach3builders/mach3ui-embedded",
+    "version": "1.1.0",
+    "description": "Standalone HTML, CSS and JavaScript for embedded Mach3 interfaces",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Mach3Builders\\Embedded\\": "src/"
+        }
+    },
+    "scripts": {
+        "test": "@php tests/components.php",
+        "pack": "@php pack.php"
+    }
+}

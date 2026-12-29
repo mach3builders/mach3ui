@@ -1,0 +1,5 @@
+:where([data-mach3-ui]) {
+    input[inputmode="search"] ~ .choices {
+        margin-top: 8px;
+    }
+}

@@ -1,0 +1,62 @@
+:where([data-mach3-ui]) {
+    .history {
+        list-style: none;
+        margin: 0 0 20px;
+        padding: 4px;
+        border-radius: var(--panel-radius);
+        border: 1px solid var(--line);
+        background: var(--panel);
+        overflow: auto;
+        max-height: 268px;
+        scrollbar-width: thin;
+        overscroll-behavior: contain;
+    }
+    .past {
+        position: relative;
+        display: grid;
+        grid-template-columns: 16px minmax(0, 1fr) 16px;
+        width: 100%;
+        padding: 10px 12px;
+        gap: 12px;
+        align-items: start;
+        border: none;
+        border-radius: var(--radius);
+        box-shadow: none;
+        background: transparent;
+        font-weight: 500;
+    }
+    .past[aria-current="step"],
+    .past:is(:hover, :focus-visible) {
+        background: var(--hover);
+    }
+    .past:focus-visible {
+        outline-offset: -2px;
+    }
+    .past small {
+        font-weight: 400;
+        line-height: 18px;
+        margin-bottom: 2px;
+    }
+    .past .lucide {
+        height: 18px;
+        width: 15px;
+    }
+    .past .lucide-check {
+        stroke-width: 2.25;
+    }
+    .history li:has(+ li .past) .past::before {
+        content: "";
+        position: absolute;
+        top: 31px;
+        left: 19px;
+        bottom: -7px;
+        width: 1px;
+        background: var(--line);
+    }
+    .past span span {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+}

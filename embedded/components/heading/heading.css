@@ -1,0 +1,41 @@
+:where([data-mach3-ui]) {
+    .cancel-title {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 12px;
+        align-items: start;
+    }
+    .cancel-title .lucide {
+        width: 1em;
+        height: 1lh;
+    }
+    .cancel-copy {
+        margin: 10px 0 24px;
+        max-width: 54ch;
+        color: var(--description);
+    }
+    .cancel-actions {
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+    }
+    @media (max-width: 420px) {
+        .cancel-actions {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 8px;
+        }
+        .cancel-actions button {
+            text-align: center;
+        }
+    }
+    .confirmed-title {
+        display: flex;
+        align-items: start;
+        gap: 10px;
+    }
+    .confirmed-title .lucide {
+        width: 1em;
+        height: 1lh;
+        stroke-width: 2.4;
+    }
+}
