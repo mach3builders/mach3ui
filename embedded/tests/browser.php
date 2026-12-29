@@ -46,8 +46,28 @@ try {
     filter.value = 'ALP';
     filter.dispatchEvent(new Event('input'));
     check(many.box.querySelectorAll('.choice-card:not([hidden])').length === 1 && many.values()[0] === 'b', 'filter');
+    const panel = document.querySelector('main');
+    const palette = () => [...document.querySelectorAll('main, main *')].map(element => {
+        const style = getComputedStyle(element);
+        return [style.backgroundColor, style.color, style.borderColor, style.fontFamily].join('|');
+    }).join('\n');
+    const root = document.documentElement;
     for (const [theme, rgb] of [['dark','rgb(255, 255, 255)'], ['light','rgb(0, 0, 0)']]) {
-        document.documentElement.dataset.theme = theme;
+        root.dataset.theme = theme;
+        const expected = palette();
+        root.style.cssText = `
+            --color-background-primary: hotpink;
+            --color-text-primary: red;
+            --color-text-secondary: lime;
+            --color-border-tertiary: blue;
+            --font-sans: monospace;
+            color-scheme: ${theme === 'light' ? 'dark' : 'light'};
+        `;
+        check(palette() === expected, 'host styles ignored in '+theme);
+        const style = getComputedStyle(panel);
+        check(style.colorScheme === theme, 'explicit theme '+theme);
+        check(style.backgroundColor === (theme === 'dark' ? 'rgb(38, 38, 38)' : 'rgb(255, 255, 255)'), 'panel '+theme);
+        root.removeAttribute('style');
         for (const product of ['builders','blocks','cart','traffic','agent']) {
             host.dataset.product = product;
             check(getComputedStyle(save).backgroundColor === rgb, 'button '+product+' '+theme);

@@ -1,4 +1,4 @@
-/* Opt in on the embed body. Host theme and type, neutral controls in every product. */
+/* Opt in on the embed body. Only the light or dark mode comes from the host. */
 :where([data-mach3-ui]) {
     --radius: 8px;
     --panel-radius: 12px;
@@ -9,13 +9,13 @@
     --brand: light-dark(#000, #fff);
     --accent-content: var(--brand);
     --accent-foreground: light-dark(#fff, #000);
-    --paper: var(--color-background-primary, light-dark(#fff, #262626));
+    --paper: light-dark(#fff, #262626);
     --soft: light-dark(#f5f5f5, #171717);
-    --ink: var(--color-text-primary, light-dark(#262626, #fff));
+    --ink: light-dark(#262626, #fff);
     --quiet: light-dark(#525252, #d4d4d4);
-    --muted: var(--color-text-secondary, light-dark(#737373, rgb(255 255 255 / 60%)));
-    --description: var(--color-text-secondary, light-dark(#737373, rgb(255 255 255 / 70%)));
-    --line: var(--color-border-tertiary, light-dark(rgb(38 38 38 / 15%), rgb(255 255 255 / 10%)));
+    --muted: light-dark(#737373, rgb(255 255 255 / 60%));
+    --description: light-dark(#737373, rgb(255 255 255 / 70%));
+    --line: light-dark(rgb(38 38 38 / 15%), rgb(255 255 255 / 10%));
     --panel: light-dark(rgb(38 38 38 / 2%), rgb(255 255 255 / 5%));
     --hover: light-dark(rgb(38 38 38 / 4%), rgb(255 255 255 / 5%));
     --surface: light-dark(#fff, rgb(255 255 255 / 10%));

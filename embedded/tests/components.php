@@ -16,6 +16,7 @@ function check(bool $valid, string $test): void
 $assets = Ui::module().Ui::styles().Ui::templates();
 check(! preg_match('~</(script|style)|@import|\bfetch\(|createMcpApp|blocks_start_intake|Livewire~i', $assets), 'Standalone inline assets');
 check(str_contains(Ui::styles(), 'light-dark(#000, #fff)'), 'Neutral accent');
+check(! preg_match('~var\(\s*--(?:color|font)-~', Ui::styles()), 'No host color or font tokens');
 $templates = Ui::templates();
 preg_match_all('/<template id="m3-([a-z-]+)">/', $templates, $matches);
 check(count($matches[1]) === count(array_unique($matches[1])), 'Unique template names');

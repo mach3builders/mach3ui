@@ -1,6 +1,8 @@
 # Mach3UI Embedded
 
-A standalone document kit for Mach3 embeds (M3-221). It uses native HTML, CSS and ES modules. No service provider, Livewire, Blade runtime, Flux, remote fonts or bundler required. The PHP helper emits trusted local assets. Load it once per document. The host sets data-theme on the document element, otherwise the browser preference applies. Controls are black in light mode and white in dark mode. Original product artwork and destructive actions keep their own colors.
+A standalone document kit for Mach3 embeds (M3-221). It uses native HTML, CSS and ES modules. No service provider, Livewire, Blade runtime, Flux, remote fonts or bundler required. The PHP helper emits trusted local assets. Load it once per document.
+
+The host selects `light` or `dark` with `data-theme` on the document element. Missing or unknown values follow the browser preference. Embedded uses its own Flux Neutral palette and system font, independent of host color and font variables. Controls are black in light mode and white in dark mode. Original product artwork and destructive actions keep their own colors.
 
 ```php
 <?php use Mach3Builders\Embedded\Ui; ?>
