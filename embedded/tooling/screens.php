@@ -50,6 +50,6 @@ echo json_encode([
             ['action' => '/local', 'fields' => ['allow' => 'yes'], 'label' => 'Toestaan', 'primary' => true],
         ])),
     'copy' => Ui::page('Test', 'Koppeling', 'Kopieer dit voorbeeldadres.',
-        Ui::copyField('https://example.test', 'Adres', 'Kopiëren', 'Gekopieerd', 'Adres gekopieerd', 'Kopieer het geselecteerde adres.')),
+        Ui::copyField('https://mcp-test.mach3builders.nl', 'Adres', 'Kopiëren', 'Gekopieerd', 'Adres gekopieerd', 'Kopieer het geselecteerde adres.')),
     'loading' => '<!doctype html><meta charset="utf-8"><style>'.$style.'</style><body data-mach3-ui>'.Ui::workspace(null, 'Mach3UI', 'Laden').'</body>',
 ], JSON_THROW_ON_ERROR);

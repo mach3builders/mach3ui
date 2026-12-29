@@ -104,6 +104,11 @@ body[data-mach3-ui] {
     .content > .lucide-loader-circle {
         color: var(--icon-muted);
     }
+    @media (max-width: 359px) {
+        .copy-field input[type='url'][readonly] {
+            font-size: var(--m3-text-sm);
+        }
+    }
     .coords input:not(.choice-input),
     .copy-field input:not(.choice-input) {
         margin-top: 0;

@@ -222,6 +222,11 @@ async function exercise(page, screens, theme, width, report) {
         }
         if (key === 'consent') assert.equal(await $('form button[type=submit]').count(), 2);
         if (key === 'copy') {
+            await page.evaluate(() => document.fonts.ready);
+            assert.ok(
+                await $('.copy-field input').evaluate((el) => el.scrollWidth <= el.clientWidth),
+                'Display the full connector URL',
+            );
             const input = await $('.copy-field input').boundingBox();
             const button = await $('.copy-field button').boundingBox();
             if (width > 500) {
@@ -243,7 +248,7 @@ async function exercise(page, screens, theme, width, report) {
                 }),
             );
             await $('.copy-field button').click();
-            assert.equal(await page.evaluate(() => window.copied), 'https://example.test');
+            assert.equal(await page.evaluate(() => window.copied), 'https://mcp-test.mach3builders.nl');
             await page.evaluate(
                 () =>
                     (navigator.clipboard.writeText = async () => {
