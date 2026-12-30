@@ -1,0 +1,6 @@
+:where([data-mach3-ui]) {
+    textarea {
+        padding: 12px;
+        resize: vertical;
+    }
+}

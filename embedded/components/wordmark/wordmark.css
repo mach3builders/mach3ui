@@ -1,0 +1,18 @@
+:where([data-mach3-ui]) {
+    .wordmark,
+    .wordmark svg {
+        display: block;
+        width: auto;
+        max-width: 100%;
+        height: var(--logo-height, 12px);
+    }
+    .wordmark {
+        width: fit-content;
+    }
+    .ink-light {
+        display: var(--light-ink);
+    }
+    .ink-dark {
+        display: var(--dark-ink);
+    }
+}

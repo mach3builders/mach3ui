@@ -1,0 +1,36 @@
+:where([data-mach3-ui]) {
+    .row {
+        margin-top: 24px;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+    }
+    footer {
+        border-top: 1px solid var(--line);
+        margin-top: 28px;
+        padding-top: 16px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    footer:empty {
+        display: none;
+    }
+    @media (max-width: 540px) {
+        footer {
+            margin-top: 24px;
+        }
+    }
+}
+
+/* Align footer icons and labels to the content edges while keeping a padded hit area. */
+body[data-mach3-ui] main.panel footer > button.link:not(.answers) {
+    padding-inline: 8px;
+    &.cancel {
+        margin-inline-end: auto;
+    }
+    &:first-child {
+        margin-inline-start: -8px;
+    }
+    &:last-child:not(.cancel) {
+        margin-inline-end: -8px;
+    }
+}

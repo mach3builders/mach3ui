@@ -1,0 +1,17 @@
+:where([data-mach3-ui]) {
+    .choice-mark.single {
+        border-radius: 50%;
+    }
+    .choice-input:checked + .single::after {
+        content: "";
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+    @media (forced-colors: active) {
+        .choice-input:checked + .single::after {
+            background: ButtonText;
+        }
+    }
+}

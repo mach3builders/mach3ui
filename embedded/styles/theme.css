@@ -1,0 +1,15 @@
+:root[data-theme="dark"] [data-mach3-ui] {
+    color-scheme: dark;
+    --dark-ink: none;
+    --light-ink: block;
+}
+:root:not([data-theme="dark"]) [data-mach3-ui] {
+    color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"], [data-theme="dark"]) [data-mach3-ui] {
+        color-scheme: dark;
+        --dark-ink: none;
+        --light-ink: block;
+    }
+}

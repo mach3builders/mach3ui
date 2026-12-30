@@ -1,0 +1,50 @@
+/* Opt in on the embed body. Only the light or dark mode comes from the host. */
+:where([data-mach3-ui]) {
+    --radius: 8px;
+    --panel-radius: 12px;
+    --control-height: 44px;
+    --icon-muted: light-dark(#737373, #a3a3a3);
+    --icon-on-accent: light-dark(#a3a3a3, #737373);
+    --icon-on-danger: #e5e5e5;
+    --brand: light-dark(#000, #fff);
+    --accent-content: var(--brand);
+    --accent-foreground: light-dark(#fff, #000);
+    --paper: light-dark(#fff, #262626);
+    --soft: light-dark(#f5f5f5, #171717);
+    --ink: light-dark(#262626, #fff);
+    --quiet: light-dark(#525252, #d4d4d4);
+    --muted: light-dark(#737373, rgb(255 255 255 / 60%));
+    --description: light-dark(#737373, rgb(255 255 255 / 70%));
+    --line: light-dark(rgb(38 38 38 / 15%), rgb(255 255 255 / 10%));
+    --panel: light-dark(rgb(38 38 38 / 2%), rgb(255 255 255 / 5%));
+    --hover: light-dark(rgb(38 38 38 / 4%), rgb(255 255 255 / 5%));
+    --surface: light-dark(#fff, rgb(255 255 255 / 10%));
+    --surface-active: light-dark(#fff, rgb(255 255 255 / 15%));
+    --button: light-dark(#fff, #404040);
+    --button-hover: light-dark(#fafafa, rgb(82 82 82 / 75%));
+    --button-line: light-dark(#e5e5e5, #525252);
+    --field-ink: light-dark(#404040, #d4d4d4);
+    --field-line: light-dark(#e5e5e5, var(--line));
+    --mark-line: light-dark(#d4d4d4, var(--line));
+    --placeholder: #a3a3a3;
+    --invalid: #fb2c36;
+    --error: light-dark(var(--invalid), #ff6467);
+    --danger: light-dark(var(--invalid), #e7000b);
+    --danger-hover: light-dark(#e7000b, var(--invalid));
+    --shadow: light-dark(rgb(0 0 0 / 5%), transparent);
+    --primary-hover: color-mix(in oklab, var(--brand) 90%, transparent);
+    --choice-hover: light-dark(
+        color-mix(in oklab, var(--brand) 2%, transparent),
+        rgb(255 255 255 / 3%)
+    );
+    --choice-hover-line: light-dark(
+        color-mix(in oklab, var(--accent-content) 20%, transparent),
+        var(--line)
+    );
+    --choice-tint: light-dark(
+        color-mix(in oklab, var(--accent-content) 2.5%, transparent),
+        color-mix(in oklab, var(--accent-content) 10%, transparent)
+    );
+    --dark-ink: block;
+    --light-ink: none;
+}

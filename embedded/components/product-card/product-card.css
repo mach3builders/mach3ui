@@ -1,0 +1,53 @@
+:where([data-mach3-ui]) {
+    .products {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 268px), 1fr));
+        gap: 16px;
+    }
+    .product-card {
+        --logo-height: 13px;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-rows: minmax(24px, auto) auto;
+        gap: 16px 12px;
+        align-items: center;
+        align-content: start;
+        padding: 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--panel-radius);
+        font-size: 14px;
+        line-height: 20px;
+        color: var(--muted);
+    }
+    .product-card > span:last-child {
+        grid-column: 1 / -1;
+    }
+    button.product-card {
+        background: var(--surface);
+        color: var(--ink);
+        box-shadow: 0 1px 2px var(--shadow);
+    }
+    button.product-card .lucide {
+        width: 18px;
+    }
+    button.product-card:is(:hover, :focus-visible) {
+        background: light-dark(#fafafa, rgb(255 255 255 / 13%));
+        border-color: light-dark(#d4d4d4, rgb(255 255 255 / 18%));
+    }
+    @media (max-width: 540px) {
+        .products {
+            gap: 12px;
+        }
+        .product-card {
+            padding: 16px;
+            row-gap: 12px;
+        }
+    }
+    @media (max-width: 359px) {
+        .product-card {
+            --logo-height: 12px;
+            padding-inline: 12px;
+        }
+    }
+}

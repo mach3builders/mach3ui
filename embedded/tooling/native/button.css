@@ -1,0 +1,25 @@
+:where([data-mach3-ui]) {
+    button {
+        cursor: pointer;
+        text-align: start;
+        overflow-wrap: anywhere;
+    }
+    button:disabled {
+        cursor: default;
+    }
+    .link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        padding: 0;
+    }
+    .link:has(> .lucide:not(.lucide-loader-circle)) {
+        align-items: start;
+    }
+    .link:has(> .lucide:not(.lucide-loader-circle)) .lucide {
+        height: 1lh;
+    }
+}

@@ -1,0 +1,23 @@
+:where([data-mach3-ui]) {
+    .lucide {
+        display: block;
+        width: 16px;
+        height: 16px;
+        color: var(--icon-muted);
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        fill: none;
+        flex: none;
+    }
+    :where(button, header) > .lucide {
+        height: 1lh;
+    }
+    :is(.primary, .choice-mark) .lucide {
+        color: var(--icon-on-accent);
+    }
+    .danger .lucide {
+        color: var(--icon-on-danger);
+    }
+}

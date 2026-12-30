@@ -1,0 +1,11 @@
+:where([data-mach3-ui]) {
+    [role="alert"] {
+        margin-top: 12px;
+        color: var(--error);
+        font-weight: 500;
+        font-size: 14px;
+    }
+    [role="alert"] + .choices {
+        margin-top: 8px;
+    }
+}

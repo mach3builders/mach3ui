@@ -1,0 +1,22 @@
+:where([data-mach3-ui]) {
+    input:not(.choice-input, [type='hidden']),
+    textarea {
+        min-width: 0;
+        font-weight: 400;
+    }
+    .content :is(input:not(.choice-input), textarea),
+    &.standalone form > input:not([type='hidden']) {
+        margin-top: 24px;
+    }
+    input:focus,
+    textarea:focus {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+    }
+    :is(input, textarea)[aria-invalid='true']:focus {
+        outline-color: var(--invalid);
+    }
+    :is(input, textarea):disabled {
+        opacity: 1;
+    }
+}

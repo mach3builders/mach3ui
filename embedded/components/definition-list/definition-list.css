@@ -1,0 +1,40 @@
+:where([data-mach3-ui]) {
+    .recap {
+        display: grid;
+        gap: 12px;
+        margin: 24px 0 16px;
+        padding: 20px;
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: var(--panel-radius);
+        font-size: 14px;
+    }
+    .recap > div {
+        display: grid;
+        grid-template-columns: min(35%, 130px) minmax(0, 1fr);
+        gap: 12px;
+    }
+    .recap dt {
+        color: var(--description);
+    }
+    .recap dd {
+        margin: 0;
+        font-weight: 500;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    @media (max-width: 440px) {
+        .recap {
+            padding: 16px;
+            font-size: 13px;
+        }
+    }
+    @media (max-width: 350px) {
+        .recap > div {
+            grid-template-columns: 1fr;
+            gap: 4px;
+        }
+    }
+}

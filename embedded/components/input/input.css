@@ -1,0 +1,36 @@
+:where([data-mach3-ui]) {
+    input:not(.choice-input),
+    textarea {
+        display: block;
+        min-width: 0;
+        width: 100%;
+        margin-top: 24px;
+        padding: 8px 12px;
+        background: var(--surface);
+        color: var(--field-ink);
+        border-color: var(--field-line);
+        border-bottom-color: light-dark(rgb(212 212 212 / 80%), var(--line));
+        font-size: 14px;
+        line-height: 22px;
+    }
+    input:not(.choice-input) {
+        height: var(--control-height);
+    }
+    @media (max-width: 639px) {
+        input,
+        textarea {
+            font-size: 16px;
+        }
+    }
+    :is(input, textarea)::placeholder {
+        color: var(--placeholder);
+        opacity: 1;
+    }
+    :is(input, textarea)[aria-invalid="true"] {
+        border-color: var(--invalid);
+        box-shadow: none;
+    }
+    :is(input, textarea)[aria-invalid="true"]:focus {
+        outline-color: var(--invalid);
+    }
+}

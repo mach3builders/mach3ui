@@ -12,3 +12,5 @@
 /testbench.yaml     export-ignore
 /tests              export-ignore
 /docs               export-ignore
+
+/embedded           export-ignore
