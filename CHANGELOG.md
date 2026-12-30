@@ -2,9 +2,11 @@
 
 All notable changes to `mach3ui` will be documented in this file.
 
-## [Unreleased]
+## [5.2.0] - 2026-12-30
 
+### Added
 - Added Lucide clipboard icons, a native tooltip and success and failure handling to Flux copyable inputs. An explicit `data-copy-focus` target receives focus after a successful copy. Updated M3-102 and M3-104.
+- Added Mach3UI Embedded 1.3.0-beta.4 to the repository with standalone HTML components, page templates and light and dark themes. Embedded is distributed separately from the main Composer package.
 
 ## [5.1.1] - 2026-11-04
 
