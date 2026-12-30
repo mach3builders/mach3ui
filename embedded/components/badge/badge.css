@@ -1,0 +1,9 @@
+:where([data-mach3-ui]) {
+    .badge {
+        background: var(--hover);
+        border-radius: 6px;
+        padding: 1px 7px;
+        font-weight: 500;
+        font-size: 11px;
+    }
+}

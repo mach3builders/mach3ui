@@ -1,0 +1,86 @@
+:where([data-mach3-ui]) {
+    .choice-icon {
+        width: 18px;
+    }
+    label.choice-card {
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        cursor: pointer;
+        border: 1px solid;
+        border-radius: var(--radius);
+        box-shadow: 0 1px 2px var(--shadow);
+    }
+    .choice-card:has(.choice-input:focus-visible) {
+        outline: 2px solid var(--brand);
+        outline-offset: 2px;
+    }
+    :is(label, button).choice-card {
+        gap: 12px;
+        min-height: var(--choice-height);
+        padding: 16px;
+        background: var(--surface);
+        border-color: var(--line);
+        position: relative;
+    }
+    .grid .choice-card {
+        min-height: 72px;
+    }
+    .choice-card:has(> .choice-mark, > .choice-icon) {
+        grid-template-columns: auto minmax(0, 1fr);
+    }
+    .choice-card:has(.choice-description) {
+        align-content: start;
+    }
+    .choice-description {
+        margin-top: 5px;
+        font-size: 13px;
+        line-height: 1.45;
+        font-weight: 400;
+        color: var(--muted);
+        text-wrap: pretty;
+    }
+    /* Both kinds of selection use the same Flux card and tint layer. */
+    .choice-card:is(:hover, :focus-visible):not(:disabled) {
+        border-color: var(--choice-hover-line);
+    }
+    .choice-card::after {
+        content: "";
+        position: absolute;
+        inset: -1px;
+        border-radius: inherit;
+        pointer-events: none;
+    }
+    .choice-card:where(:hover, :focus-visible):where(:not(:disabled))::after {
+        background: var(--choice-hover);
+    }
+    .choice-card:has(.choice-input:checked):not(:disabled) {
+        border-color: var(--brand);
+        background: var(--surface-active);
+    }
+    .choice-card:has(.choice-input:checked)::after {
+        background: var(--choice-tint);
+    }
+    .choice-mark {
+        --size: 18px;
+        margin-top: calc((1lh - var(--size)) / 2);
+        border-radius: 5px;
+        border: 1px solid var(--mark-line);
+        background: var(--surface);
+        width: var(--size);
+        height: var(--size);
+        display: grid;
+        place-items: center;
+        z-index: 1;
+    }
+    .choice-input:checked + .choice-mark {
+        color: var(--accent-foreground);
+        background: var(--brand);
+        border-color: transparent;
+    }
+    @media (max-width: 540px) {
+        .grid .choice-card {
+            min-height: 60px;
+        }
+    }
+}

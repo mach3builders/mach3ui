@@ -27,3 +27,4 @@
 }
 
 @source "../../views/**/*.blade.php";
+@source "../../flux/**/*.blade.php";

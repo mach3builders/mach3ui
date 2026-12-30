@@ -1,0 +1,25 @@
+:where([data-mach3-ui]) {
+    &.standalone main.panel:has(.copy-field) {
+        width: min(100%, 560px);
+    }
+    .copy-field {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 120px;
+        gap: 12px;
+        margin-top: 24px;
+    }
+    .copy-field input:not(.choice-input) {
+        margin: 0;
+    }
+    .copy-field button {
+        padding-inline: 8px;
+    }
+    .copy-field [role="status"] {
+        grid-column: 1 / -1;
+    }
+    @media (max-width: 500px) {
+        .copy-field {
+            grid-template-columns: minmax(0, 1fr);
+        }
+    }
+}

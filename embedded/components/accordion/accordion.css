@@ -1,0 +1,37 @@
+:where([data-mach3-ui]) {
+    .assignment summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: var(--control-height);
+        padding: 0 10px;
+        margin-inline: -10px;
+        border-radius: var(--radius);
+        color: var(--quiet);
+        cursor: pointer;
+        font-size: 14px;
+        font-weight: 500;
+        list-style: none;
+    }
+    .assignment summary::-webkit-details-marker {
+        display: none;
+    }
+    .assignment summary:is(:hover, :focus-visible) {
+        background: var(--hover);
+        color: var(--ink);
+    }
+    .assignment summary:focus-visible {
+        outline: 2px solid var(--brand);
+    }
+    .assignment[open] summary .lucide {
+        transform: rotate(180deg);
+    }
+    .assignment .review {
+        margin-block: 4px 0;
+        font-size: 14px;
+        white-space: pre-wrap;
+    }
+    .assignment .pair:last-child {
+        border-bottom: 0;
+    }
+}

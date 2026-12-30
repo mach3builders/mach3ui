@@ -1,0 +1,22 @@
+:where([data-mach3-ui]) {
+    .coords {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 12px;
+        margin-top: 24px;
+    }
+    .coords label {
+        font-size: 14px;
+        font-weight: 500;
+        min-width: 0;
+    }
+    .coords label input {
+        margin-top: 8px;
+        font-weight: 400;
+    }
+    @media (max-width: 540px) {
+        .coords {
+            grid-template-columns: repeat(2, 1fr);
+        }
+    }
+}

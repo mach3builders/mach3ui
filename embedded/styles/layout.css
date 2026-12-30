@@ -1,0 +1,59 @@
+:where([data-mach3-ui]) {
+    main.panel {
+        border: 1px solid var(--line);
+        padding: 40px;
+        border-radius: 16px;
+        box-shadow: 0 4px 18px #00000008;
+    }
+    /* Inline content follows the host toolbar. Only cap the standalone card. */
+    &.fullscreen main.panel {
+        max-width: 704px;
+        margin-inline: auto;
+    }
+    &.fullscreen {
+        background: var(--soft);
+        padding: clamp(24px, 7vh, 80px) 24px;
+    }
+    .launcher h1 {
+        font-size: clamp(23px, 4.2vw, 29px);
+        line-height: 1.2;
+        letter-spacing: -0.035em;
+        font-weight: 500;
+        margin: 28px 0 32px;
+        text-wrap: balance;
+        outline: none;
+    }
+    @media (max-width: 680px) {
+        main.panel {
+            padding: 24px;
+        }
+        .launcher h1 {
+            margin: 24px 0 32px;
+        }
+    }
+    @media (max-width: 540px) {
+        &.fullscreen {
+            padding: 8px;
+        }
+        main.panel {
+            padding: 24px 20px;
+        }
+        .launcher h1 {
+            margin: 24px 0;
+        }
+    }
+    @media (max-width: 359px) {
+        main.panel {
+            padding: 24px 16px;
+        }
+    }
+    main:has(footer:not(:empty, [hidden])) {
+        padding-bottom: 16px;
+    }
+}
+
+/* Keep the logo on its own row without adding an inline baseline to the title gap. */
+body[data-mach3-ui] .launcher > .wordmark {
+    display: flex;
+    --logo-height: 14px;
+}

@@ -1,0 +1,25 @@
+:where([data-mach3-ui]) {
+    .choices {
+        --choice-gap: 12px;
+        --choice-height: 54px;
+        display: grid;
+        gap: var(--choice-gap);
+        /* Reserve space for the focus outline without indenting the choices. */
+        margin: 20px -4px -4px;
+        padding: 4px;
+        /* Five single-line rows, four gaps and room for the focus outline. */
+        max-height: calc(5 * var(--choice-height) + 4 * var(--choice-gap) + 8px);
+        scroll-padding-block: 4px;
+        overflow: auto;
+        scrollbar-width: thin;
+    }
+    .choices.grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        max-height: none;
+    }
+    @media (max-width: 540px) {
+        .choices.grid {
+            grid-template-columns: 1fr;
+        }
+    }
+}

@@ -1,0 +1,28 @@
+:where([data-mach3-ui]) {
+    /* Keep button labels in the layout, including wrapped labels on narrow screens. */
+    button:has(> .lucide-loader-circle) {
+        position: relative;
+    }
+    button:has(> .lucide-loader-circle) > span {
+        opacity: 0;
+    }
+    button > .lucide-loader-circle {
+        position: absolute;
+        inset: 0;
+        margin: auto;
+        width: 18px;
+        height: 18px;
+    }
+    .content > .lucide-loader-circle {
+        margin-inline: auto;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+        use[href="#lucide-loader-circle"] {
+            transform-origin: center;
+            animation: mach3-spin 0.85s linear infinite;
+        }
+    }
+}
+@keyframes mach3-spin {
+    to { transform: rotate(360deg); }
+}

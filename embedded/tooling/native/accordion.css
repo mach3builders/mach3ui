@@ -1,0 +1,15 @@
+:where([data-mach3-ui]) {
+    .assignment summary::-webkit-details-marker {
+        display: none;
+    }
+    .assignment[open] summary .lucide {
+        transform: rotate(180deg);
+    }
+    .assignment .review {
+        margin-block: 0;
+        white-space: pre-wrap;
+    }
+    .assignment .pair:last-child {
+        border-bottom: 0;
+    }
+}
