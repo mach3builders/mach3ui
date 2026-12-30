@@ -21,6 +21,20 @@ composer require mach3builders/mach3ui
 
 This pulls in `livewire/flux-pro` automatically.
 
+## Copying a value
+
+Mach3UI supplies the copy action for native Flux inputs. Use an explicit field ID when the next step is confirming a name.
+
+```blade
+<flux:input :value="$project->name" readonly copyable data-copy-focus="project-name-confirmation" />
+
+<flux:input id="project-name-confirmation" wire:model.live="confirm_name" />
+```
+
+After a successful clipboard write the button shows a green Lucide check for two seconds. The matching confirmation field receives focus, leaving its value unchanged. Omit `data-copy-focus` for standalone values. Include `<flux:toast />` in the layout for failure messages.
+
+An application's existing `resources/views/flux/input/copyable.blade.php` takes precedence. Compare it with the package version before replacing it. The optional command `php artisan vendor:publish --tag=mach3ui-copyable` publishes the partial and both icons for apps that maintain published Flux views. Clear compiled views and rebuild Tailwind after updating them.
+
 ## Components
 
 All components use the `ui:` prefix and `Flux::classes()` internally.

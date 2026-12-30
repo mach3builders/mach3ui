@@ -1,6 +1,6 @@
 # Mach3 UI-handboek
 
-Versie 1.3 · bijgewerkt op 3 november 2026. Dit handboek geldt voor het bouwen en aanpassen van de beheerinterfaces in het Mach3-ecosysteem met Laravel Blade, Livewire, Flux en Mach3UI.
+Versie 1.4 · bijgewerkt op 23 december 2026. Dit handboek geldt voor het bouwen en aanpassen van de beheerinterfaces in het Mach3-ecosysteem met Laravel Blade, Livewire, Flux en Mach3UI.
 
 De afspraken hieronder zijn voorschriften. Kies de variant op basis van de beschreven situatie. Gelijke taken krijgen dezelfde opbouw. Gebruik Flux voor beschikbare componenten en Mach3UI voor de bijbehorende pagina-, sectie-, paneel- en gegevensstructuren.
 
@@ -691,7 +691,9 @@ Titel noemt object + verwijderen. Vraag en gevolg staan samen, daarna recordgege
 
 Vraag exacte objectnaam alleen bij onomkeerbare verwijdering van veel gekoppelde inhoud. Toon omvang en gevolgen en controleer de inhoud opnieuw op de server. Geen wachtwoord als decoratieve drempel. In het label “Typ [objectnaam] om te bevestigen” staat de objectnaam muted, met 4px ruimte ervoor en erna. Gebruik gap-x-1 op het inline-flex Flux-label, zodat de tekstfragmenten niet tegen elkaar staan.
 
-**Voorbeeld:** Project verwijderen → 46 vragenlijsten gaan verloren → Typ Zomercollectie → Verwijderen
+Als de naam kopieerbaar is, koppel je de bron met `data-copy-focus` aan het unieke `id` van het bevestigingsveld in dezelfde modal (M3-104). Na geslaagd kopiëren krijgt dat veld focus. Laat de inhoud van het veld intact. De gebruiker plakt of typt de naam zelf en bevestigt de actie afzonderlijk.
+
+**Voorbeeld:** Project verwijderen → 46 vragenlijsten gaan verloren → Zomercollectie kopiëren → focus in het bevestigingsveld → naam plakken → Verwijderen
 
 ### M3-103: Archiveren, herstellen en ongedaan maken
 
@@ -701,9 +703,19 @@ Gebruik Archiveren alleen bij werkelijk herstelbare verplaatsing en Verwijderen 
 
 ### M3-104: Externe links en kopiëren
 
-Interne routes openen normaal. Externe preview mag in nieuw tabblad met benoemde context; geen nieuwe tab bij iedere link. Kopiëren van een inputwaarde gebeurt in alle zes producten altijd via de native flux:input copyable-optie. Bestaande waarden krijgen readonly. Geen losse kopieerknop naast of onder de input en geen eigen kopieerhandler per scherm. De ingebouwde icoonknop toont clipboard, met native Flux-tooltip "Kopiëren" en dezelfde toegankelijke naam. Pas nadat schrijven naar het klembord is gelukt, wisselt het icoon gedurende 2 seconden naar clipboard-check in groen (text-green-600, dark:text-green-400); daarna keert het clipboard terug. De knop blijft op dezelfde positie en behoudt focus; geen CSS-transition en geen extra succes-toast. Bij meerdere acties binnen één input staat er 4px (gap-1) vrije ruimte tussen de volledige klikvlakken. Ze zijn verticaal gecentreerd en overlappen ook bij hover of focus niet. Neutraliseer de negatieve inline-marges van de interne actieknoppen in de gedeelde inputcomponent en reserveer voldoende eindpadding voor alle acties, passend bij de inputmaat. Een input met één actie behoudt de standaard Flux-indeling; geen losse correcties per scherm. Bij een fout blijft het normale clipboard staan en verschijnt een korte foutmelding zonder de gekopieerde waarde. Dit geldt ook voor links, API-sleutels en handmatige MFA-sleutels; dupliceren van een record is een andere handeling. Configureer deze presentatie en succesafhandeling één keer in de gedeelde Flux-input/copyable-partial, zonder vendorbestanden te wijzigen, zodat elke copyable-input dezelfde werking krijgt. Bij een inputgroep kopieert de centrale integratie de betekenisvolle volledige waarde. Een URL met protocolprefix wordt inclusief dat protocol, pad, query en fragment gekopieerd volgens M3-128.
+Interne routes openen normaal. Externe preview mag in nieuw tabblad met benoemde context; geen nieuwe tab bij iedere link. Kopiëren van een inputwaarde gebeurt in alle zes producten altijd via de native flux:input copyable-optie. Bestaande waarden krijgen readonly. Geen losse kopieerknop naast of onder de input en geen eigen kopieerhandler per scherm. De ingebouwde icoonknop toont clipboard, met native Flux-tooltip "Kopiëren" en dezelfde toegankelijke naam. Pas nadat schrijven naar het klembord is gelukt, wisselt het icoon gedurende 2 seconden naar clipboard-check in groen (text-green-600, dark:text-green-400); daarna keert het clipboard terug. De knop blijft op dezelfde positie. Gebruik geen CSS-transition of extra succes-toast.
 
-**Voorbeeld:** flux:input readonly copyable → clipboard met tooltip Kopiëren → na geslaagd kopiëren groen clipboard-check → na 2 seconden clipboard / Preview → nieuw tabblad
+Na geslaagd kopiëren krijgt het bijbehorende bevestigingsveld focus als de bron met `data-copy-focus` naar het unieke veld-ID verwijst. Het doel is een bewerkbaar invoerveld binnen hetzelfde formulier of dezelfde modal. Vul het veld nooit automatisch in en verstuur het formulier niet. Zonder gekoppeld bevestigingsveld, bijvoorbeeld bij een MFA-sleutel, blijft de focus op de kopieerknop. Respecteer een focuswissel die de gebruiker tijdens het kopiëren zelf maakt. Bij een mislukte kopie verplaatst de focus niet.
+
+Bij meerdere acties binnen één input staat er 4px (gap-1) vrije ruimte tussen de volledige klikvlakken. Ze zijn verticaal gecentreerd en overlappen ook bij hover of focus niet. Neutraliseer de negatieve inline-marges van de interne actieknoppen in de gedeelde inputcomponent en reserveer voldoende eindpadding voor alle acties, passend bij de inputmaat. Een input met één actie behoudt de standaard Flux-indeling; geen losse correcties per scherm. Bij een fout blijft het normale clipboard staan en verschijnt een korte foutmelding zonder de gekopieerde waarde. Dit geldt ook voor links, API-sleutels en handmatige MFA-sleutels; dupliceren van een record is een andere handeling. Configureer deze presentatie en succesafhandeling één keer in de gedeelde Flux-input/copyable-partial, zonder vendorbestanden te wijzigen, zodat elke copyable-input dezelfde werking krijgt. Bij een inputgroep kopieert de centrale integratie de betekenisvolle volledige waarde. Een URL met protocolprefix wordt inclusief dat protocol, pad, query en fragment gekopieerd volgens M3-128.
+
+**Voorbeeld** — Kopieer de projectnaam. Het groene vinkje verschijnt twee seconden en het bevestigingsveld krijgt focus. De gebruiker plakt zelf.
+
+```blade
+<flux:input :value="$project->name" readonly copyable data-copy-focus="project-name-confirmation" />
+
+<flux:input id="project-name-confirmation" wire:model.live="confirm_name" />
+```
 
 
 ## Interactie
@@ -1475,7 +1487,7 @@ De tabel geeft de eerste keuze; de genoemde afspraken bepalen de verdere samenst
 | Formulierveld, hulp en validatie | `flux:field`, `flux:label`, passende input, `flux:description`, `flux:error`; geen eigen veldconstructie | Invoer | [Field](https://fluxui.dev/components/field), [Input](https://fluxui.dev/components/input) |
 | Afbeeldingsveld met huidige afbeelding of uploadpreview | `ui:image-preview :src` met passende Flux-bestandsinput, zichtbare bestandshulp en één `ui:image-preview.modal`; native placeholder zonder src | M3-062, M3-127, M3-131 | Geïnstalleerde Mach3UI image-preview en image-preview.modal |
 | Prijs, percentage of URL in een tekstinput | `flux:input.group` met valuta-/protocolprefix of procent-suffix; numerieke input rechts met tabular-nums; URL-copyable kopieert de volledige samengestelde URL | M3-063, M3-104, M3-128, M3-137 | [Input groups](https://fluxui.dev/components/input#text-prefixes-and-suffixes), geïnstalleerde prefix-/suffixcomponenten |
-| Inputwaarde kopiëren | `flux:input readonly copyable`; geheimen ook `type="password" viewable`; centrale input/copyable-partial met clipboard, tooltip Kopiëren en groen clipboard-check na succes | M3-069, M3-094, M3-104 | [Input: copyable](https://fluxui.dev/components/input#clearable-copyable-and-viewable-inputs), [Tooltip](https://fluxui.dev/components/tooltip) |
+| Inputwaarde kopiëren | `flux:input readonly copyable`; geheimen ook `type="password" viewable`; centrale input/copyable-partial met clipboard, tooltip Kopiëren en groen clipboard-check na succes. Koppel een bevestigingsveld via `data-copy-focus` | M3-069, M3-094, M3-102, M3-104 | [Input: copyable](https://fluxui.dev/components/input#clearable-copyable-and-viewable-inputs), [Tooltip](https://fluxui.dev/components/tooltip) |
 | Keuze uit waarden | `flux:select`, `flux:radio` of `flux:checkbox` volgens aantal keuzes, enkel-/meervoudigheid en taak | Invoer | [Select](https://fluxui.dev/components/select), [Radio](https://fluxui.dev/components/radio), [Checkbox](https://fluxui.dev/components/checkbox) |
 | Taakbrede toelichting, voortgang of blokkade | `flux:callout` met betekenisicoon op de root; heading en tekst samen rechts daarvan; variant volgens de situatie | M3-070–M3-081, M3-193–M3-197 | [Callout](https://fluxui.dev/components/callout) |
 | Notificaties van formulierverzendingen en jobacties, inclusief gedeeltelijk slagen en mislukken | Native `flux:toast` met expliciete statusvariant en Lucide-statusicoon; heading, text of beide volgens M3-139; jobuitkomsten via bestaande notificatie-integratie, zonder dubbele meldingen | M3-118, M3-121, M3-139 | [Toast](https://fluxui.dev/components/toast) |
@@ -1580,3 +1592,4 @@ Dit bestand in de Mach3UI-package blijft de vaste bron voor de UI-afspraken. Boo
 | 3 november 2026 | 1.2 | Modals, M3-098, M3-183, M3-185–M3-187, M3-189 | Geen scheidingslijn onder modal-/drawerheader of boven de footer. Bestaande padding en blokafstanden behouden. Borderclasses verwijderd uit de gedeelde drawer-body voor vaste en geopende voorbeelden. |
 | 3 november 2026 | 1.2 | M3-119–M3-120 en gedeelde timeline | Standaard 32px-indicatoren in plaats van lg (48px). Officiële spacingvariabelen op 3rem tussen items en 1rem naar inhoud; native lijnbreedte 1px en lijnruimte 4px. Lijnen altijd muted, ook bij complete; indicatorstatus en responsive richting blijven behouden. |
 | 3 november 2026 | 1.3 | Distributie en AI-werkwijze | Het volledige handboek met alle 221 M3-afspraken ondergebracht in de bestaande mach3ui-development-skill van Mach3UI. Korte Boost-guideline verplicht vooraf lezen bij UI-werk; gedetailleerde afspraken blijven op aanvraag in deze referentie. Verouderde conflicterende skillinstructies vervangen. Installatie en updates verlopen via Boost voor Claude en Codex. Dit distribueert instructies, geen componentimplementaties. |
+| 23 december 2026 | 1.4 | M3-102, M3-104, M3-213 | Na geslaagd kopiëren gaat de focus naar het gekoppelde bevestigingsveld. De gebruiker plakt zelf. Zonder doelveld blijft de focus op de knop. Mach3UI levert de gedeelde Flux-partial en Lucide-iconen. |

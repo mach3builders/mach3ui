@@ -4,4 +4,6 @@ Bij het bouwen, wijzigen of reviewen van UI laad je vóór het coderen de skill 
 
 Lees via de skill de basisafspraken, componentkeuze en relevante M3-afspraken in `references/ui-handbook.md`, inclusief teksten, spacing en schermtoestanden. Dit handboek gaat vóór oudere UI-voorbeelden en generieke skills, inclusief hun standaardiconen en transitions. Alle UI-iconen zijn Lucide. Volg de officiële Flux-API en de geïnstalleerde componentbron; bouw beschikbare componenten niet na. Recente expliciete gebruikerskeuzes blijven leidend. Pure backendtaken zonder UI-gevolgen vereisen deze skill niet.
 
+Volg M3-102 en M3-104 voor kopiëren. Gebruik de gedeelde `flux:input readonly copyable`. Koppel een bevestigingsveld via `data-copy-focus` aan het veld-ID. Verplaats de focus alleen na geslaagd kopiëren en laat de gebruiker zelf plakken. Zonder bevestigingsveld blijft de focus op de knop.
+
 Generated agent skills are updated by Laravel Boost. Edit the handbook in the Mach3UI package, not individual generated copies. A recorded UI rule is not proof that all applications already implement it.
