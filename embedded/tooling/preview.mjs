@@ -68,8 +68,12 @@ export async function testPreview(browser, dir) {
             await page.evaluate(() => document.fonts.ready);
             const action = (name) => page.locator('[data-a="' + name + '"]');
             const picker = page.locator('#mb-version');
-            assert.equal(await page.locator('#mb-preview :is(button,select):not([data-part])').count(), 12);
+            assert.equal(
+                await page.locator('#mb-preview :is(button,select):not([data-part]):visible').count(),
+                13,
+            );
             await check(page, picker, 'filled');
+            await check(page, page.locator('.mb-code-switch'), 'link');
             for (const name of ['undo', 'redo', 'less', 'more']) await check(page, action(name), 'square');
             for (const name of ['fit', 'selection', 'compare']) await check(page, action(name), 'link');
             await check(page, action('approve'), 'primary');
@@ -105,8 +109,126 @@ export async function testPreview(browser, dir) {
             assert.ok(await action('approve').isDisabled());
             await check(page, action('approve'), 'primary');
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+            await page.setContent(html);
+            await testSource(page);
+            await page.setContent(html);
+            await testViewport(page);
             await page.close();
         }
     }
     console.log('Preview controls OK (light/dark, mobile/desktop)');
+}
+
+async function testSource(page) {
+    const toggle = page.locator('.mb-code-switch');
+    const copy = page.locator('.mb-copy-code');
+    const code = page.locator('#mb-source code');
+    const html = page.getByRole('tab', { name: 'HTML' });
+    const less = page.getByRole('tab', { name: 'LESS' });
+    const manual = page.locator('#mb-source textarea');
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', {
+            configurable: true,
+            value: {
+                writeText: async (text) => {
+                    window.copied = text;
+                },
+            },
+        });
+    });
+    await toggle.click();
+    await check(page, toggle, 'filled');
+    await check(page, html, 'filled');
+    await check(page, less, 'link');
+    await check(page, copy, 'link');
+    await check(page, page.locator('.mb-back'), 'link');
+    const initial = await code.textContent();
+    assert.match(initial, /<section class="japan">/);
+    assert.match(initial, /data:image\/webp;base64,/);
+    assert.doesNotMatch(initial, /data-part|mb-preview|<canvas/);
+    assert.ok(await code.locator('.mb-token-selector').count());
+    assert.ok(await page.locator('#mb-source').evaluate((el) => el.scrollWidth <= el.clientWidth));
+    const box = await copy.boundingBox();
+    await copy.click();
+    assert.deepEqual(await copy.boundingBox(), box);
+    assert.ok(
+        await page.evaluate(() => window.copied === document.querySelector('#mb-source code').textContent),
+    );
+    await html.press('ArrowRight');
+    assert.equal(await less.getAttribute('aria-selected'), 'true');
+    assert.match(await code.textContent(), /@container japan/);
+    await copy.click();
+    assert.equal(await page.evaluate(() => window.copied), await code.textContent());
+    await page.evaluate(() => {
+        window.show(2, { title: '<i>Japan</i> & Fuji', night: true, pill: true, accent: 'green', size: 125 });
+    });
+    assert.match(await code.textContent(), /border-radius: 50px/);
+    await page.locator('[data-a=undo]').click();
+    assert.doesNotMatch(await code.textContent(), /border-radius: 50px/);
+    await page.locator('[data-a=redo]').click();
+    await less.press('ArrowLeft');
+    const edited = await code.textContent();
+    assert.ok(edited.includes('&lt;i&gt;Japan&lt;/i&gt; &amp; Fuji'));
+    assert.equal(await code.locator('i, img, script').count(), 0);
+    assert.notEqual(edited.split('base64,')[1].slice(0, 200), initial.split('base64,')[1].slice(0, 200));
+    await page.evaluate(() => {
+        navigator.clipboard.writeText = async () => {
+            throw Error('Denied');
+        };
+    });
+    await copy.click();
+    await manual.waitFor();
+    assert.ok(
+        await manual.evaluate(
+            (e) => e === document.activeElement && !e.selectionStart && e.selectionEnd === e.value.length,
+        ),
+    );
+    assert.ok((await manual.inputValue()) === edited);
+    await manual.press('Escape');
+    assert.ok(await page.locator('#mb-stage').isVisible());
+    assert.ok(await toggle.evaluate((el) => el === document.activeElement));
+    await toggle.click();
+    await page.locator('.mb-back').click();
+    assert.ok(await page.locator('#mb-stage').isVisible());
+}
+
+async function testViewport(page) {
+    await page.locator('#reference').evaluate((el) => el.remove());
+    const root = page.locator('#mb-preview');
+    await root.evaluate((el) => el.toggleAttribute('data-fill', true));
+    await page.locator('[data-device="1280"]').click();
+    const scroll = page.locator('#mb-scroll');
+    const height = (node) => node.evaluate((el) => el.clientHeight);
+    assert.ok((await height(scroll)) > 730);
+    const blockHeight = await height(page.locator('#mb-frame'));
+
+    for (const viewport of [915, 360]) {
+        await page.setViewportSize({ width: page.viewportSize().width, height: viewport });
+        assert.equal(await height(root), viewport);
+        assert.equal(await height(page.locator('#mb-frame')), blockHeight);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight === innerHeight));
+        await page.locator('.mb-code-switch').click();
+        const source = page.locator('#mb-source');
+        const pane = await height(source);
+        assert.ok(viewport === 915 ? pane > 480 : pane < 320);
+        assert.ok(await page.evaluate(() => document.documentElement.scrollHeight === innerHeight));
+        await page.locator('.mb-back').click();
+    }
+
+    // Simulate a long page without adding blocks to the production demo.
+    await page.locator('#mb-current').evaluate((el) => {
+        for (let i = 0; i < 4; i++) el.append(el.firstElementChild.cloneNode(true));
+    });
+    await page.waitForFunction(() => {
+        const panel = document.querySelector('#mb-scroll');
+        return panel.scrollHeight > panel.clientHeight;
+    });
+    const footer = page.locator('.mb-action');
+    const before = await footer.boundingBox();
+    await scroll.focus();
+    await page.keyboard.press('End');
+    await page.waitForFunction(() => document.querySelector('#mb-scroll').scrollTop > 0);
+    assert.deepEqual(await footer.boundingBox(), before);
+    assert.ok(before.y + before.height <= 360);
+    assert.equal(await page.evaluate(() => window.scrollY), 0);
 }

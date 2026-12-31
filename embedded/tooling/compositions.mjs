@@ -24,7 +24,7 @@ export function compositions(n, apply, base) {
     use('button[data-m3-button].link:not(.answers)', n.ghost[0], base);
     use('button[data-m3-button].link:where([data-square]):not(.answers)', n.squareGhost[0], base);
     use('button[data-m3-button].filled', n.filled[0], base);
-    use('button[data-m3-button].link:where([data-m3-toggle])[aria-pressed="true"]', n.filled[0], base);
+    use('button[data-m3-button].link:where([data-m3-toggle]):is([aria-pressed="true"], [aria-selected="true"])', n.filled[0], base);
     use('select[data-m3-button].filled', n.filled[0], base);
     use('input:not(.choice-input,[type=hidden])', n.input[1]);
     use('textarea', n.textarea[0]);

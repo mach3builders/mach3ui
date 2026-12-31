@@ -121,17 +121,22 @@ final class Ui
             $slots['{{'.$name.'}}'] = self::render('icon/static', ['{{name}}' => $name]);
         }
 
+        $slots['{{viewer}}'] = self::render('preview/code/viewer', $slots);
+
         return self::symbols(self::icons() + $icons).self::render('preview/demo/preview', $slots);
     }
 
     public static function previewStyles(): string
     {
-        return self::styles().self::read('components/preview/demo/preview.css');
+        return self::styles().self::read('components/preview/demo/preview.css')
+            .self::read('components/preview/code/viewer.css');
     }
 
     public static function previewModule(): string
     {
-        return self::read('components/preview/demo/preview.js');
+        return self::read('components/preview/code/viewer.js')
+            .self::read('components/preview/demo/export.js')
+            .self::read('components/preview/demo/preview.js');
     }
 
     public static function wordmark(string $product): string

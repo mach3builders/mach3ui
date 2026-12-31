@@ -6,8 +6,12 @@
         <button type="button" data-m3-button data-square class="link" data-a="undo" aria-label="Ongedaan maken" title="Ongedaan maken"><span class="mb-icon">{{undo-2}}</span></button>
         <button type="button" data-m3-button data-square class="link" data-a="redo" aria-label="Opnieuw toepassen" title="Opnieuw toepassen"><span class="mb-icon">{{redo-2}}</span></button>
         <label class="mb-line mb-picker"><select data-m3-button class="filled" id="mb-version" aria-label="Versie"></select><span class="mb-icon">{{chevron-down}}</span></label>
+        <button type="button" class="link mb-code-switch" data-m3-button data-m3-toggle aria-pressed="false" aria-controls="mb-code" aria-label="Code" title="Code tonen">
+          <span class="mb-icon">{{code-xml}}</span><span>Code</span>
+        </button>
       </div>
     </div>
+    {{viewer}}
     <div class="mb-line mb-toolbar">
       <div class="mb-line mb-devices" role="group" aria-label="Voorbeeldformaat">
         <button type="button" data-m3-button data-m3-toggle class="link" data-device="1280" aria-label="Desktop" title="Desktop · 1280 px"><span class="mb-icon">{{monitor}}</span><span>Desktop</span></button>
@@ -24,7 +28,7 @@
       </div>
     </div>
     <div id="mb-stage">
-      <div id="mb-scroll">
+      <div id="mb-scroll" role="region" aria-label="Ontwerp" tabindex="0">
         <div id="mb-frame">
           <div class="mb-site" id="mb-current" aria-label="Reisblok">
             <section class="mb-hero">

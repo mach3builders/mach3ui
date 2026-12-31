@@ -283,14 +283,10 @@ function createBlockPreview(onSelection, instance) {
         split = 50;
     const current = () => history[idx];
 
-    function paint(el, s) {
+    function designVars(s, device) {
         const mobile = device === 390,
             tablet = device === 768;
-        el.style.width = device + 'px';
-        el.classList.toggle('flip', s.swap);
-        el.classList.toggle('artfirst', s.top);
-        el.classList.toggle('round', s.round);
-        const vars = {
+        return {
             heading: (mobile ? 49 : tablet ? 54 : 91) * s.size + 'px',
             copy: (mobile ? 17 : tablet ? 18 : 23) * s.body + 'px',
             button: (mobile ? 15 : tablet ? 16 : 20) * s.button + 'px',
@@ -304,6 +300,15 @@ function createBlockPreview(onSelection, instance) {
             radius: s.pill ? '50px' : '7px',
             'art-radius': s.round ? '32px' : '0px',
         };
+    }
+    const viewer = bindPreviewCode(root, () => japanSource(current(), designVars, live.querySelector('canvas')));
+
+    function paint(el, s) {
+        el.style.width = device + 'px';
+        el.classList.toggle('flip', s.swap);
+        el.classList.toggle('artfirst', s.top);
+        el.classList.toggle('round', s.round);
+        const vars = designVars(s, device);
         for (let [k, v] of Object.entries(vars)) el.style.setProperty('--' + k, v);
         for (let [q, val] of [
             ['.mb-kicker span', s.label],
@@ -363,12 +368,20 @@ function createBlockPreview(onSelection, instance) {
         act('selection').disabled = !selected && !compare;
         act('approve').textContent = approved === s.n ? 'Goedgekeurd' : 'Goedkeuren';
         act('approve').disabled = approved === s.n || compare;
+        viewer.refresh(s.n);
         size();
     }
     $('#mb-instance').textContent = 'Kaart ' + instance;
+    const guidance = 'Selecteer een onderdeel en beschrijf je wijziging in de chat.';
     function change(message, notify = true) {
         render();
         hint.textContent = message || (selected ? 'Beschrijf de wijziging in de chat.' : '');
+        if (!message || message === guidance) {
+            const tip = document.createElement('span');
+            tip.className = 'mb-guide';
+            tip.textContent = hint.textContent;
+            if (tip.textContent) hint.replaceChildren(tip);
+        }
         if (notify)
             onSelection({
                 selected: selected || null,
@@ -390,7 +403,7 @@ function createBlockPreview(onSelection, instance) {
     }
     root.addEventListener('click', (ev) => {
         const btn = ev.target.closest('button');
-        if (!btn || btn.disabled) return;
+        if (!btn || btn.disabled || btn.closest('#mb-code, .mb-code-switch')) return;
         const { a, part } = btn.dataset;
         if (btn.dataset.device) {
             device = +btn.dataset.device;
@@ -470,7 +483,7 @@ function createBlockPreview(onSelection, instance) {
         root.hidden = false;
         change(
             version === 1
-                ? 'Selecteer een onderdeel en beschrijf je wijziging in de chat.'
+                ? guidance
                 : 'Versie ' + version + ' ontvangen via de chat.',
             false,
         );

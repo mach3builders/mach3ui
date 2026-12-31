@@ -1,0 +1,19 @@
+    <section id="mb-code" aria-label="Voorbeeldcode" hidden>
+      <div class="mb-line mb-code-tools">
+        <div class="mb-line mb-devices" role="tablist" aria-label="Taal">
+          <button type="button" class="link" data-m3-button data-m3-toggle role="tab" id="mb-html" aria-controls="mb-source" aria-selected="true"><span class="mb-icon">{{file-code}}</span>HTML</button>
+          <button type="button" class="link" data-m3-button data-m3-toggle role="tab" id="mb-less" aria-controls="mb-source" aria-selected="false" tabindex="-1"><span class="mb-icon">{{braces}}</span>LESS</button>
+        </div>
+        <button type="button" class="link mb-copy-code" data-m3-button title="HTML kopiëren" aria-label="HTML kopiëren">
+          <span class="mb-icon">{{copy}}</span><span class="mb-icon" hidden>{{check}}</span><span>Kopiëren</span>
+        </button>
+      </div>
+      <div id="mb-source" role="tabpanel" aria-labelledby="mb-html" tabindex="0">
+        <pre><code></code></pre>
+        <textarea readonly aria-label="Volledige code" hidden spellcheck="false"></textarea>
+      </div>
+      <div class="mb-line mb-code-foot">
+        <span role="status" aria-live="polite"></span>
+        <button type="button" data-m3-button class="link mb-back"><span class="mb-icon">{{arrow-right}}</span>Preview</button>
+      </div>
+    </section>

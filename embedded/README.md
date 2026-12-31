@@ -118,3 +118,17 @@ Run `composer test` here for the source components and the regular Composer test
 the parent project independently. For a release, copy the verified ZIP to the
 consumer's Composer artifact directory and update only mach3builders/mach3ui-embedded.
 The parent package and its version remain independent.
+
+### Preview source viewer
+
+The isolated Japan demo includes a read-only HTML and LESS viewer. It exports the
+selected revision as standalone example markup and scoped LESS, without MCP state,
+editor controls or scripts. The inline WebP is visually abbreviated and copied in
+full. The call-to-action is a sample button without a destination. These snippets
+are not validated Engine output. Real block previews should pass their original
+source to the viewer. Only the preview requests clipboard write access. On denial
+the selected source remains available for manual copying.
+
+Set `data-fill` on `#mb-preview` in a viewport with a fixed height. The preview
+and source viewer scroll independently of their controls. Remove the attribute
+for a content-sized inline card and resume host auto-sizing.
