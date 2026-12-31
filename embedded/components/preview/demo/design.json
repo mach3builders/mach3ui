@@ -1,0 +1,13 @@
+{
+  "fonts": ["Georgia", "Arial", "Verdana", "Tahoma"],
+  "colors": {
+    "Inkt": "#142f30", "Dennen": "#143c3c", "Mist": "#3f524f",
+    "Zon": "#d44525", "Papier": "#f8f3e7", "Ivoor": "#fffdf4"
+  },
+  "parts": {
+    "title": {"limit":80,"link":true},
+    "label": {"limit":48,"link":true},
+    "copy": {"limit":320,"link":true},
+    "cta": {"limit":40,"link":false}
+  }
+}

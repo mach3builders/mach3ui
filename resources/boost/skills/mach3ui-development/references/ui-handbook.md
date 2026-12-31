@@ -1442,6 +1442,8 @@ Zoek eerst het patroon-ID in dit register. Gebruik gedeelde componenten. Een uit
 
 ### M3-221: Publieke interfaces
 
+Gebruik voor iedere kleurkeuze in Mach3UI Embedded de gedeelde [Flux Color Picker](https://fluxui.dev/components/color-picker) via `Ui::colorPicker()`. Bied websitekleuren als kleurstalen aan binnen dezelfde kiezer.
+
 Adminregels gelden niet automatisch voor publieke formulieren, embeds, checkout, e-mail of PDF. Registreer een apart contract en houd bestaande afgesproken klantbranding en gedragscompatibiliteit intact. De algemene verplichting om alle UI-iconen uit Lucide te gebruiken (M3-213) geldt wel voor deze eigen interfaces; afwijkende branding betekent geen afwijkende iconenset.
 
 **Voorbeeld:** Beheer → gedeelde Mach3-UI / Publiek formulier → eigen bestaand contract

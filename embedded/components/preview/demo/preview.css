@@ -32,26 +32,10 @@
     display: flex;
     align-items: center;
 }
-#mb-preview :is(.mb-head, .mb-action) {
+#mb-preview .mb-action {
     justify-content: space-between;
     padding: 15px 20px;
     gap: 6px;
-}
-#mb-preview .mb-brand {
-    display: block;
-    --logo-height: 13px;
-}
-
-#mb-preview .mb-identity {
-    gap: 12px;
-}
-#mb-preview .mb-demo {
-    font-size: 11px;
-    font-weight: 500;
-    color: var(--quiet);
-    background: var(--wash);
-    padding: 3px 7px;
-    border-radius: 5px;
 }
 #mb-preview .mb-picker {
     position: relative;
@@ -70,29 +54,11 @@
     width: 13px;
     pointer-events: none;
 }
-#mb-preview .mb-toolbar {
-    border-top: 1px solid var(--line);
-    padding: 10px 16px;
-    gap: 14px;
-    color: var(--quiet);
-}
 #mb-preview .mb-devices {
     padding: 3px;
     gap: 2px;
     background: var(--wash);
     border-radius: 9px;
-}
-#mb-preview .mb-size,
-#mb-preview [data-a='fit'] {
-    font-variant-numeric: tabular-nums;
-}
-#mb-preview .mb-zooms {
-    margin-left: auto;
-}
-#mb-preview [data-a='fit'] {
-    min-width: 6ch;
-    padding-inline: 5px;
-    white-space: nowrap;
 }
 #mb-preview .mb-rule {
     width: 1px;
@@ -408,58 +374,15 @@
     display: none;
 }
 @container mb (max-width:700px) {
-    #mb-preview .mb-devices span:not(.mb-icon),
-    #mb-preview [data-a='compare'] span:not(.mb-icon) {
-        display: none;
-    }
-    #mb-preview .mb-toolbar {
-        gap: 9px;
-        padding-inline: 10px;
-    }
-    #mb-preview .mb-head,
-    #mb-preview .mb-action {
-        padding: 12px;
-    }
-    #mb-stage {
-        padding: 10px;
-    }
+    #mb-preview .mb-action {padding:12px}
+    #mb-stage {padding:10px}
 }
 @container mb (max-width:440px) {
-    #mb-preview .mb-demo,
-    #mb-preview .mb-rule {
-        display: none;
-    }
-    #mb-preview .mb-brand {
-        --logo-height: 10px;
-    }
-    #mb-preview .mb-toolbar {
-        gap: 4px;
-        padding-inline: 6px;
-    }
-    #mb-preview .mb-head,
-    #mb-preview .mb-action {
-        padding: 10px 7px;
-    }
-    #mb-preview .mb-size {
-        font-size: 11px;
-    }
-    #mb-preview .mb-picker {
-        margin-left: 2px;
-        font-size: 12px;
-    }
+    #mb-preview .mb-action {padding:10px 7px}
+    #mb-preview .mb-select[aria-pressed='true'] > span:first-child {display:none}
 }
-@container mb (max-width:345px) {
-    #mb-preview .mb-size {
-        display: none;
-    }
-}
-
 #mb-preview .mb-icon {
     display: inline-flex;
-}
-#mb-instance {
-    font-size: 11px;
-    font-variant-numeric: tabular-nums;
 }
 #mb-preview .mb-line {
     flex-wrap: wrap;
@@ -473,17 +396,6 @@
 }
 #mb-preview .mb-headline > span::after {
     content: ' ';
-}
-@container mb (max-width:500px) {
-    #mb-preview .mb-identity {
-        gap: 6px;
-    }
-    #mb-preview .mb-versions {
-        gap: 0;
-    }
-    #mb-preview .mb-toolbar {
-        row-gap: 6px;
-    }
 }
 /* A bounded host viewport owns the height. Keep scrolling inside the active pane. */
 #mb-preview[data-fill] {
@@ -501,7 +413,7 @@
 #mb-preview[data-fill] .mb-shell {
     overflow: auto;
 }
-#mb-preview[data-fill] :is(.mb-head, .mb-toolbar, .mb-action, .mb-code-tools, .mb-code-foot, #mb-feedback) {
+#mb-preview[data-fill] :is(.mb-action, .mb-code-tools, .mb-code-foot, #mb-feedback) {
     flex: none;
 }
 #mb-preview[data-fill] :is(#mb-scroll, #mb-source) {
@@ -516,7 +428,7 @@
     outline-offset: -2px;
 }
 @media (max-height: 480px) {
-    #mb-preview[data-fill] :is(.mb-head, .mb-toolbar, .mb-action, .mb-code-tools, .mb-code-foot, #mb-feedback, #mb-stage) {
+    #mb-preview[data-fill] :is(.mb-action, .mb-code-tools, .mb-code-foot, #mb-feedback, #mb-stage) {
         padding-block: 5px;
     }
     #mb-preview[data-fill] :is(#mb-stage, #mb-code) {
@@ -531,23 +443,8 @@
     display: none !important;
 }
 
-#mb-preview:not([data-editing]) .mb-edit-actions,
-#mb-preview[data-editing] .mb-action > :not(.mb-edit-actions) {
+#mb-preview[data-editing] .mb-action {
     display: none;
-}
-#mb-preview .mb-edit-actions {
-    width: 100%;
-    gap: 8px;
-    justify-content: flex-end;
-}
-#mb-count {
-    margin-right: auto;
-    font-size: 13px;
-    font-variant-numeric: tabular-nums;
-    color: var(--quiet);
-}
-#mb-preview :is([data-a='edit'], [data-a='replace']) {
-    margin-right: auto;
 }
 #mb-preview .mb-site .mb-editing {
     outline: 3px solid #3285fe;
@@ -569,53 +466,6 @@
 #mb-preview .mb-editing[aria-invalid='true'] {
     outline-color: var(--danger);
 }
-@container mb (max-width: 440px) {
-    #mb-preview [data-a='replace'] > .mb-icon {
-        display: none;
-    }
-    #mb-preview .mb-action:has([data-a='replace']:not([hidden])) [data-a='approve'] {
-        margin-left: auto;
-    }
-    #mb-preview [data-a='edit'] > span:last-child,
-    #mb-preview .mb-select[aria-pressed='true'] > span:first-child {
-        display: none;
-    }
-    #mb-preview [data-a='edit'] {
-        padding-inline: 8px;
-    }
-}
-
-#mb-preview:not([data-editing]) .mb-format,
-#mb-preview[data-editing] .mb-toolbar {
-    display: none;
-}
-#mb-preview .mb-format {
-    flex: none;
-    flex-wrap: wrap;
-    gap: 4px;
-    padding: 10px 14px;
-    border-block: 1px solid var(--line);
-}
-#mb-preview .mb-format [data-m3-button] {
-    position: relative;
-    height: 32px;
-    min-height: 32px;
-    padding: 0 8px;
-}
-#mb-preview .mb-format [data-square] {
-    width: 32px;
-}
-#mb-preview .mb-format input {
-    cursor: pointer;
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    opacity: 0;
-}
-#mb-preview .mb-format label:focus-within {
-    outline: 2px solid var(--brand);
-}
 #mb-preview .mb-site .mb-headline[data-formatted] {
     color: var(--title-color);
 }
@@ -631,27 +481,4 @@
 }
 #mb-preview .mb-site [data-part] strong {
     font-weight: bold;
-}
-
-#mb-preview .mb-format select[data-format] {
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    cursor: pointer;
-}
-@container mb (max-width: 535px) {
-    #mb-preview[data-editing] .mb-format {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        padding-inline: 10px;
-    }
-    #mb-preview .mb-format [data-format='family'] {
-        grid-column: span 3;
-    }
-    #mb-preview .mb-format [data-format='size'] {
-        grid-column: span 2;
-    }
-    #mb-preview .mb-format select[data-format] {
-        min-width: 0;
-        padding-inline: 4px;
-    }
 }

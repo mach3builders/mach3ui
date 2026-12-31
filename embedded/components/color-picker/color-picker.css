@@ -1,0 +1,75 @@
+/* Flux supplies dialog, area, thumb, hex field and swatch styles at build time.
+   Keep the hue range native so touch and keyboard use the same value. */
+[data-mach3-ui] dialog[data-m3-color-picker] {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    width: min(270px, 100vw - 16px);
+    max-width: none;
+    max-height: calc(100dvh - 16px) !important;
+    overflow: auto;
+    color: var(--ink);
+    font: 14px/1.5 Mach3EmbeddedInter, sans-serif;
+    border-style: solid;
+    border-width: 1px;
+    &::backdrop { background: transparent; }
+    [data-picker-stack] {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+    [data-picker-caption], [data-picker-actions], [data-picker-value] {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    [data-picker-caption] { justify-content: space-between; }
+    [data-picker-actions] { justify-content: flex-end; padding-top: 4px; }
+    [data-picker-value] span {
+        width: 32px;
+        height: 32px;
+        flex: none;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--chosen);
+    }
+    [data-picker-value] input { margin: 0; min-width: 0; border-style: solid; }
+    [role=alert] { color: var(--error); }
+    [data-picker-area] {
+        max-height: max(80px, 100dvh - 300px);
+        background: linear-gradient(transparent, black), linear-gradient(to right, white, transparent), var(--hue);
+        cursor: crosshair;
+    }
+    [data-picker-thumb] {
+        border-style: solid;
+        background: var(--chosen);
+        &:focus-visible { outline: 2px solid var(--brand); }
+    }
+    input[type=range] {
+        appearance: none;
+        border: 0;
+        padding: 0;
+        margin: 2px 0;
+        width: 100%;
+        cursor: pointer;
+        background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta, red);
+        &::-webkit-slider-thumb {
+            appearance: none;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: white;
+            box-shadow: 0 0 0 1px #0003, 0 2px 4px #0002;
+        }
+    }
+    [data-picker-swatches] {
+        margin-top: 8px;
+        grid-template-columns: repeat(auto-fill, minmax(32px, 1fr));
+        & button {
+            cursor: pointer;
+            padding: 0;
+            border-style: solid;
+            justify-self: center;
+        }
+    }
+}

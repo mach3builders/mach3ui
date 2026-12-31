@@ -111,6 +111,11 @@ final class Ui
         return self::render('spinner/spinner', ['{{label}}' => htmlspecialchars($label)]);
     }
 
+    public static function colorPicker(): string
+    {
+        return self::render('color-picker/color-picker', []);
+    }
+
     /** Load the isolated sample only when explicitly requested by a test host. */
     public static function previewDemo(): string
     {
@@ -121,6 +126,9 @@ final class Ui
             $slots['{{'.$name.'}}'] = self::render('icon/static', ['{{name}}' => $name]);
         }
 
+        $slots['{{color-picker}}'] = self::colorPicker();
+        $slots['{{tooltip}}'] = self::render('tooltip/tooltip', []);
+        $slots['{{inspector}}'] = self::render('preview/demo/inspector', $slots);
         $slots['{{viewer}}'] = self::render('preview/code/viewer', $slots);
 
         return self::symbols(self::icons() + $icons).self::render('preview/demo/preview', $slots);
@@ -129,6 +137,8 @@ final class Ui
     public static function previewStyles(): string
     {
         return self::styles().self::read('components/preview/demo/preview.css')
+            .self::read('components/preview/demo/toolbar.css')
+            .self::read('components/preview/demo/inspector.css')
             .self::read('components/preview/code/viewer.css');
     }
 
@@ -143,14 +153,26 @@ final class Ui
         ];
     }
 
+    public static function previewDesign(): array
+    {
+        static $design;
+
+        return $design ??= json_decode(self::read('components/preview/demo/design.json'), true, flags: JSON_THROW_ON_ERROR);
+    }
+
     public static function previewModule(): string
     {
         return 'function defaultJapanText() { return '.json_encode(self::previewText(), JSON_THROW_ON_ERROR | JSON_HEX_TAG).'; }'
             .self::read('components/preview/code/viewer.js')
             .self::read('components/preview/demo/image.js')
+            .'var japanDesign = '.json_encode(self::previewDesign(), JSON_THROW_ON_ERROR | JSON_HEX_TAG).';'
+            .self::read('components/preview/demo/layout.js')
+            .self::read('components/color-picker/color-picker.js')
             .self::read('components/preview/demo/format.js')
             .self::read('components/preview/demo/editor.js')
             .self::read('components/preview/demo/export.js')
+            .self::read('components/tooltip/tooltip.js')
+            .self::read('components/preview/demo/toolbar.js')
             .self::read('components/preview/demo/preview.js');
     }
 

@@ -67,15 +67,48 @@ export async function testPreview(browser, dir) {
             await page.setContent(html);
             await page.evaluate(() => document.fonts.ready);
             const action = (name) => page.locator('[data-a="' + name + '"]');
-            const picker = page.locator('#mb-version');
+            assert.equal(await page.locator('.mb-head select[aria-label="Versie"]').count(), 0);
             assert.equal(
                 await page.locator('#mb-preview :is(button,select):not([data-part]):visible').count(),
-                13,
+                15,
             );
-            await check(page, picker, 'filled');
             await check(page, page.locator('.mb-code-switch'), 'link');
-            for (const name of ['undo', 'redo', 'less', 'more']) await check(page, action(name), 'square');
-            for (const name of ['fit', 'selection', 'compare']) await check(page, action(name), 'link');
+            assert.equal(await page.locator('#mb-instance,.mb-demo').count(), 0);
+            const head = page.locator('.mb-head');
+            assert.deepEqual(
+                await head
+                    .locator('button:visible')
+                    .evaluateAll((nodes) =>
+                        nodes.map((el) => el.dataset.device || el.dataset.a || el.dataset.command || el.getAttribute('aria-label')),
+                    ),
+                ['1280', '768', '390', 'view', 'edit', 'settings', 'up', 'down', 'clone', 'remove', 'undo', 'redo', 'Code'],
+            );
+            assert.ok((await head.boundingBox()).height <= (width === 320 ? 105 : 64));
+            await action('view').hover();
+            const tip = page.getByRole('tooltip');
+            await tip.waitFor();
+            assert.equal(await tip.innerText(), 'Zoomen en vergelijken');
+            await page.keyboard.press('Escape');
+            await tip.waitFor({ state: 'hidden' });
+            await page.keyboard.press('Tab');
+            await action('view').focus();
+            await tip.waitFor();
+            await page.keyboard.press('Escape');
+            await tip.waitFor({ state: 'hidden' });
+            await action('view').click();
+            await check(page, action('less'), 'square');
+            await check(page, action('fit'), 'link');
+            await check(page, action('more'), 'square');
+            await check(page, action('compare'), 'square');
+            await action('more').click();
+            const zoomed = await action('fit').innerText();
+            await action('fit').click();
+            assert.notEqual(await action('fit').innerText(), zoomed);
+            await page.keyboard.press('Escape');
+            assert.ok(await action('fit').isHidden());
+            assert.ok(await action('view').evaluate((el) => el === document.activeElement));
+            await check(page, action('selection'), 'link');
+            for (const name of ['undo', 'redo']) await check(page, action(name), 'square');
             await check(page, action('approve'), 'primary');
             const parts = page.locator('#mb-current [data-part]');
             assert.equal(await parts.count(), 5);
@@ -88,10 +121,36 @@ export async function testPreview(browser, dir) {
                 );
             }
             await page.locator('#mb-current .mb-art').click();
-            await check(page, action('replace'), 'link');
+            const tool = (name) => head.locator('[data-command="' + name + '"]');
+            for (const name of ['up', 'down', 'clone']) assert.ok(await tool(name).isHidden());
+            await check(page, tool('remove'), 'square');
+            await check(page, action('replace'), 'square');
+            await check(page, action('settings'), 'square');
             await action('selection').click();
             await parts.first().click();
             await check(page, action('selection'), 'filled');
+            assert.ok(await tool('up').isDisabled());
+            for (const name of ['up', 'down', 'clone', 'remove']) await check(page, tool(name), 'square');
+            await page.locator('#mb-current .mb-cta').click();
+            assert.ok(await tool('down').isDisabled());
+            await page.locator('#mb-current .mb-copy').click();
+            for (const size of [288, 320, 371, 501, 540, 541, 661, 704, 796, width]) {
+                await page.setViewportSize({ width: size, height: 1600 });
+                assert.ok(await head.evaluate((el) => el.scrollWidth <= el.clientWidth), 'Toolbar at ' + size);
+                assert.ok((await head.boundingBox()).height <= (size > 660 ? 64 : 105), 'Toolbar height at ' + size);
+            }
+            await action('settings').click();
+            assert.equal(await action('settings').getAttribute('aria-expanded'), 'true');
+            const panel = page.locator('#mb-inspector');
+            assert.ok((await panel.boundingBox()).y < (await page.locator('#mb-stage').boundingBox()).y);
+            await panel.locator('[name=x]').fill('14');
+            await page.keyboard.press('Escape');
+            assert.ok(await panel.isHidden());
+            assert.equal(await action('settings').getAttribute('aria-expanded'), 'false');
+            assert.equal(await page.locator('#mb-current .mb-copy').evaluate((el) => el.style.paddingInline), '');
+            await action('settings').click();
+            await page.keyboard.press('Escape');
+            assert.ok(await panel.isHidden());
             await action('selection').click();
             for (const device of await page.locator('[data-device]').all()) {
                 await device.click();
@@ -103,10 +162,14 @@ export async function testPreview(browser, dir) {
             await action('undo').click();
             await check(page, action('redo'), 'square');
             await action('redo').click();
+            await action('view').click();
             await check(page, action('compare'), 'link');
             await action('compare').click();
+            await action('view').click();
             await check(page, action('compare'), 'filled');
+            await action('view').click();
             await check(page, action('approve'), 'primary');
+            await action('view').click();
             await action('compare').click();
             await action('approve').click();
             assert.ok(await action('approve').isDisabled());
@@ -114,6 +177,8 @@ export async function testPreview(browser, dir) {
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
             await page.setContent(html);
             await testSource(page);
+            await page.setContent(html);
+            await testColorPicker(page);
             await page.setContent(html);
             await testEditing(page);
             await page.setContent(html);
@@ -238,14 +303,75 @@ async function testViewport(page) {
     assert.equal(await page.evaluate(() => window.scrollY), 0);
 }
 
+async function testColorPicker(page) {
+    const field = page.locator('[contenteditable][role=textbox]');
+    const dialog = page.locator('dialog[data-m3-color-picker]');
+    const hex = dialog.locator('[type=text]');
+    const open = (key) => page.locator('[data-format=' + key + ']').click();
+    const apply = dialog.locator('[data-picker-apply]');
+    const undo = page.locator('[data-history=undo]');
+    const copy = page.locator('#mb-current .mb-copy');
+    await copy.dblclick();
+    await field.press('ControlOrMeta+a');
+    const original = await field.innerHTML();
+    assert.equal(await page.locator('[type=color], [data-palette]').count(), 0);
+    await open('color');
+    assert.equal(await hex.inputValue(), '#3f524f');
+    assert.equal(await dialog.locator('[data-picker-swatches] button').count(), 6);
+    const box = await dialog.boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= page.viewportSize().width);
+    await hex.fill('#123456ff');
+    assert.ok(await apply.isDisabled());
+    assert.ok(await dialog.getByRole('alert').isVisible());
+    await hex.press('Escape');
+    assert.ok(await dialog.isHidden());
+    assert.equal(await field.innerHTML(), original);
+    assert.ok(await undo.isDisabled());
+    await open('color');
+    const area = dialog.locator('[data-picker-area]');
+    await area.click({ position: { x: 90, y: 80 } });
+    const first = await hex.inputValue();
+    await dialog.locator('[data-picker-thumb]').press('ArrowRight');
+    assert.notEqual(await hex.inputValue(), first);
+    await hex.fill('ff0000');
+    await dialog.locator('[type=range]').press('End');
+    assert.equal(await hex.inputValue(), '#ff0000');
+    await dialog.locator('[data-picker-swatches] [aria-label=Zon]').click();
+    assert.equal(await hex.inputValue(), '#d44525');
+    assert.equal(await field.innerHTML(), original);
+    await apply.click();
+    assert.match(await field.innerHTML(), /color: #d44525/);
+    await undo.click();
+    assert.equal(await field.innerHTML(), original);
+    assert.ok(await undo.isDisabled());
+    await page.locator('[data-history=redo]').click();
+    await open('background');
+    await hex.fill('ABCDEF');
+    await hex.press('Enter');
+    assert.match(await field.innerHTML(), /color: #d44525; background-color: #abcdef/);
+    await open('color');
+    assert.equal(await hex.inputValue(), '#d44525');
+    await dialog.locator('[data-clear-color]').click();
+    assert.doesNotMatch(await field.innerHTML(), /#d44525/);
+    assert.match(await field.innerHTML(), /background-color: #abcdef/);
+    await field.press('Escape');
+}
+
 async function testEditing(page) {
     const field = page.locator('[contenteditable][role=textbox]');
     const title = page.locator('#mb-current .mb-headline');
     const edit = page.getByRole('button', { name: 'Bewerken', exact: true });
-    const save = page.getByRole('button', { name: 'Opslaan', exact: true });
+    assert.equal(await page.locator('.mb-edit-actions, .mb-inspector-actions').count(), 0);
     await page.evaluate(() => window.show(2, { accent: 'green' }));
     await title.dblclick();
     assert.equal(await field.textContent(), 'Japan, op je eigen tempo.');
+    await field.fill('Test');
+    await page.locator('[data-history=undo]').click();
+    assert.equal(await field.textContent(), 'Japan, op je eigen tempo.');
+    await page.locator('[data-history=redo]').click();
+    assert.equal(await field.textContent(), 'Test');
+    await page.locator('[data-history=undo]').click();
+    assert.equal(await page.locator('#mb-new').textContent(), 'Versie 2');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await field.fill('Duitsland, op je eigen tempo.');
     await field.press('Enter');
@@ -257,9 +383,11 @@ async function testEditing(page) {
     await page.locator('[data-a=redo]').click();
     await title.press('F2');
     await field.fill('   ');
-    assert.ok(await save.isDisabled());
+    await page.locator('#mb-current .mb-copy').click();
+    assert.equal(await field.getAttribute('aria-invalid'), 'true');
+    assert.ok(await field.evaluate((el) => document.activeElement === el));
     await field.fill('a'.repeat(81));
-    assert.ok(await save.isDisabled());
+    assert.equal(await field.getAttribute('aria-invalid'), 'true');
     await field.press('Escape');
     assert.match(await title.innerText(), /Duitsland/);
     for (const [part, value] of [
@@ -271,7 +399,8 @@ async function testEditing(page) {
         await button.click();
         await edit.click();
         await field.fill(value);
-        await save.click();
+        await field.blur();
+        await field.waitFor({ state: 'hidden' });
         assert.equal((await button.textContent()).trim(), value);
         assert.equal(await button.locator('b').count(), 0);
     }
@@ -289,9 +418,9 @@ async function testEditing(page) {
     await title.dblclick();
     await field.fill('Mijn concept');
     await page.evaluate(() => window.show(7, { title: 'Via de chat' }));
-    await save.click();
+    await field.blur();
     assert.equal(await field.textContent(), 'Mijn concept');
     assert.match(await page.locator('#mb-feedback').innerText(), /gewijzigd/);
-    await page.locator('[data-a=cancel-edit]').click();
+    await field.press('Escape');
     assert.equal((await title.innerText()).trim(), 'Via de chat');
 }

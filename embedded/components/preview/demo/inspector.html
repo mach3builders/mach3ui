@@ -1,0 +1,30 @@
+<form id="mb-inspector" hidden aria-label="Elementinstellingen">
+  <div class="mb-properties">
+    <div class="mb-line mb-inspector-top">
+      <strong id="mb-subject"></strong>
+      <div class="mb-line mb-scope"><span id="mb-screen"></span><button type="button" data-command="reset" data-m3-button class="link">Herstellen</button></div>
+    </div>
+    <div class="mb-fields">
+      <div data-group="global">
+        <label class="mb-wide">Knoplink<input name="href" type="text" maxlength="512" placeholder="https:// of /pagina"></label>
+        <label class="mb-wide">Alt-tekst<input name="alt" type="text" maxlength="200" placeholder="Leeg voor een decoratieve afbeelding"></label>
+        <label>Uitsnede<span class="mb-line mb-picker"><select name="ratio" data-m3-button class="filled"><option value="">Automatisch</option><option value="1x1">Vierkant · 1:1</option><option value="3x2">Foto · 3:2</option><option value="2x1">Breed · 2:1</option></select><span class="mb-icon">{{chevron-down}}</span></span></label>
+        <label>Focuspunt<span class="mb-line mb-picker"><select name="position" data-m3-button class="filled">
+          <option value="left-top">Linksboven</option><option value="center-top">Middenboven</option><option value="right-top">Rechtsboven</option>
+          <option value="left-center">Links</option><option value="center-center">Midden</option><option value="right-center">Rechts</option>
+          <option value="left-bottom">Linksonder</option><option value="center-bottom">Middenonder</option><option value="right-bottom">Rechtsonder</option>
+        </select><span class="mb-icon">{{chevron-down}}</span></span></label>
+        <label>Tekstopbouw<span class="mb-line mb-picker"><select name="list" class="filled" data-m3-button><option value="">Alinea’s</option><option value="ul">Opsomming</option><option value="ol">Nummering</option></select><span class="mb-icon">{{chevron-down}}</span></span></label>
+      </div>
+      <div data-group="screen">
+        <label>Uitlijning<span class="mb-line mb-picker"><select name="align" class="filled" data-m3-button><option value="">Standaard</option><option value="left">Links</option><option value="center">Midden</option><option value="right">Rechts</option><option value="justify">Uitvullen</option></select><span class="mb-icon">{{chevron-down}}</span></span></label>
+        <label>Volgorde<span class="mb-line mb-picker"><select name="place" class="filled" data-m3-button><option value="">Standaard</option><option value="first">Eerst</option><option value="last">Laatst</option></select><span class="mb-icon">{{chevron-down}}</span></span></label>
+        <label>Tekstgrootte<input type="number" name="size" min="8" max="120" placeholder="Auto"></label>
+        <label>Ruimte onder<input type="number" name="space" min="0" max="120" placeholder="Auto"></label>
+        <label>Padding verticaal<input type="number" name="y" min="0" max="96" placeholder="Auto"></label>
+        <label>Padding horizontaal<input type="number" name="x" min="0" max="96" placeholder="Auto"></label>
+      </div>
+    </div>
+  </div>
+  <span role="alert"></span>
+</form>

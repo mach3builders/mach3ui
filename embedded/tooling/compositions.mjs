@@ -3,6 +3,11 @@ import { copyFileSync, writeFileSync } from 'node:fs';
 
 const card = (tag, count) => [tag, ...Array(count).fill('div')];
 export const structures = {
+    picker: [
+        'ui-color-picker', 'button', 'div', 'div', 'span', 'span', 'span', 'span', 'dialog',
+        'div', 'div', 'div', 'div', 'div', 'ui-slider', 'div', 'div', 'div', 'div', 'div',
+        'div', 'input', 'input', 'div', 'button',
+    ],
     radio: card('ui-radio', 6),
     simple: card('ui-radio', 5),
     checkbox: card('ui-checkbox', 5),
@@ -26,7 +31,17 @@ export function compositions(n, apply, base) {
     use('button[data-m3-button].filled', n.filled[0], base);
     use('button[data-m3-button].link:where([data-m3-toggle]):is([aria-pressed="true"], [aria-selected="true"])', n.filled[0], base);
     use('select[data-m3-button].filled', n.filled[0], base);
-    use('input:not(.choice-input,[type=hidden])', n.input[1]);
+    // Use Flux's custom layout with an icon trigger. Embedded manages the
+    // dialog position in its iframe and uses native hue and hex inputs.
+    const picker = 'dialog[data-m3-color-picker]';
+    use(picker, n.picker[8].filter((c) => !c.startsWith('max-sm:')));
+    use(picker + ' [data-picker-area]', n.picker[9]);
+    use(picker + ' [data-picker-thumb]', n.picker[13]);
+    use(picker + ' [type=range]', n.picker[16]);
+    use(picker + ' [type=text]', n.picker[22]);
+    use(picker + ' [data-picker-swatches]', n.picker[23].filter((c) => !c.startsWith('grid-cols-')));
+    use(picker + ' [data-picker-swatches] button', n.picker[24]);
+    use('input:not(.choice-input,[type=hidden]):not(:where([data-m3-color-picker] *))', n.input[1]);
     use('textarea', n.textarea[0]);
     use(':is(.field-group,form)', n.field[0]);
     use(

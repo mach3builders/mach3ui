@@ -28,6 +28,7 @@ final class ReferenceTest extends TestCase
             'ghost' => '<flux:button variant="ghost" size="sm">Annuleren</flux:button>',
             'checkbox' => '<flux:checkbox variant="cards" indicator="start" label="Nieuwe website" description="Start met een ontwerp of je eigen idee." />',
             'checkSimple' => '<flux:checkbox variant="cards" indicator="start" label="Nieuwe website" />',
+            'picker' => '<flux:color-picker type="button" with-confirmation><flux:color-picker.area /><flux:color-picker.slider channel="hue" /><flux:color-picker.input /><flux:color-picker.swatches><flux:color-picker.swatch value="#142f30" label="Inkt" /></flux:color-picker.swatches></flux:color-picker>',
             'input' => '<flux:input placeholder="Projectnaam" />',
             'number' => '<flux:input type="number" placeholder="Breedte" />',
             'code' => '<flux:input type="password" placeholder="Code" />',

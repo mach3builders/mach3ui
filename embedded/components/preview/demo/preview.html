@@ -1,45 +1,71 @@
 <div id="mb-preview" lang="nl" hidden aria-label="Mach3Blocks ontwerppreview">
   <div class="mb-shell">
-    <div class="mb-line mb-head">
-      <div class="mb-line mb-identity"><span class="mb-brand">{{brand}}</span><span class="mb-demo">Demo</span><small id="mb-instance"></small></div>
-      <div class="mb-line mb-versions">
-        <button type="button" data-m3-button data-square class="link" data-a="undo" aria-label="Ongedaan maken" title="Ongedaan maken"><span class="mb-icon">{{undo-2}}</span></button>
-        <button type="button" data-m3-button data-square class="link" data-a="redo" aria-label="Opnieuw toepassen" title="Opnieuw toepassen"><span class="mb-icon">{{redo-2}}</span></button>
-        <label class="mb-line mb-picker"><select data-m3-button class="filled" id="mb-version" aria-label="Versie"></select><span class="mb-icon">{{chevron-down}}</span></label>
-        <button type="button" class="link mb-code-switch" data-m3-button data-m3-toggle aria-pressed="false" aria-controls="mb-code" aria-label="Code" title="Code tonen">
-          <span class="mb-icon">{{code-xml}}</span><span>Code</span>
-        </button>
+    <div class="mb-head" role="group" aria-label="Ontwerpgereedschap">
+      <span class="mb-brand">{{brand}}</span>
+      <div class="mb-line mb-toolbar">
+        <div class="mb-line mb-display" role="group" aria-label="Scherm en weergave">
+          <div class="mb-line mb-devices" role="group" aria-label="Voorbeeldformaat">
+            <button type="button" data-m3-button data-square data-m3-toggle class="link" data-device="1280" aria-label="Desktop" data-tip="Desktop · 1280 px"><span class="mb-icon">{{monitor}}</span></button>
+            <button type="button" data-m3-button data-square data-m3-toggle class="link" data-device="768" aria-label="Tablet" data-tip="Tablet · 768 px"><span class="mb-icon">{{tablet}}</span></button>
+            <button type="button" data-m3-button data-square data-m3-toggle class="link" data-device="390" aria-label="Mobiel" data-tip="Mobiel · 390 px"><span class="mb-icon">{{smartphone}}</span></button>
+          </div>
+          <button type="button" data-m3-button data-square data-m3-toggle class="link" data-a="view" aria-label="Zoomen en vergelijken" aria-expanded="false" aria-controls="mb-view"><span class="mb-icon">{{zoom-in}}</span></button>
+          <div class="mb-line" id="mb-view" role="group" aria-label="Weergave" hidden>
+            <button type="button" data-m3-button data-square class="link" data-a="less" aria-label="Uitzoomen"><span class="mb-icon">{{minus}}</span></button>
+            <button type="button" data-m3-button class="link" data-a="fit" aria-label="Passend maken">100%</button>
+            <button type="button" data-m3-button data-square class="link" data-a="more" aria-label="Inzoomen"><span class="mb-icon">{{plus}}</span></button>
+            <span class="mb-rule"></span>
+            <button type="button" data-m3-button data-square data-m3-toggle class="link" data-a="compare" aria-label="Vergelijken met versie 1"><span class="mb-icon">{{columns-2}}</span></button>
+          </div>
+        </div>
+        <div class="mb-line mb-tools" role="group" aria-label="Element">
+          <button type="button" data-m3-button data-square class="link" data-a="edit" aria-label="Bewerken"><span class="mb-icon">{{square-pen}}</span></button>
+          <button type="button" data-m3-button data-square class="link" data-a="replace" aria-label="Afbeelding vervangen" aria-describedby="mb-feedback" hidden><span class="mb-icon">{{image-up}}</span></button>
+          <button type="button" data-m3-button data-square class="link" data-a="settings" aria-label="Instellingen" aria-controls="mb-inspector" aria-expanded="false" data-tip="Stijl en instellingen"><span class="mb-icon">{{sliders-horizontal}}</span><span class="mb-icon">{{chevron-down}}</span></button>
+          <span class="mb-rule"></span>
+          <button type="button" class="link" data-m3-button data-square data-command="up" aria-label="Omhoog"><span class="mb-icon">{{arrow-up}}</span></button>
+          <button type="button" class="link" data-m3-button data-square data-command="down" aria-label="Omlaag"><span class="mb-icon">{{arrow-down}}</span></button>
+          <button type="button" class="link" data-m3-button data-square data-command="clone" aria-label="Dupliceren"><span class="mb-icon">{{copy}}</span></button>
+          <button type="button" class="link" data-m3-button data-square data-command="remove" aria-label="Verwijderen"><span class="mb-icon">{{trash-2}}</span></button>
+        </div>
       </div>
-    </div>
-    {{viewer}}
-    <div class="mb-line mb-toolbar">
-      <div class="mb-line mb-devices" role="group" aria-label="Voorbeeldformaat">
-        <button type="button" data-m3-button data-m3-toggle class="link" data-device="1280" aria-label="Desktop" title="Desktop · 1280 px"><span class="mb-icon">{{monitor}}</span><span>Desktop</span></button>
-        <button type="button" data-m3-button data-m3-toggle class="link" data-device="768" aria-label="Tablet" title="Tablet · 768 px"><span class="mb-icon">{{tablet}}</span><span>Tablet</span></button>
-        <button type="button" data-m3-button data-m3-toggle class="link" data-device="390" aria-label="Mobiel" title="Mobiel · 390 px"><span class="mb-icon">{{smartphone}}</span><span>Mobiel</span></button>
-      </div>
-      <span class="mb-size" id="mb-size"></span>
-      <div class="mb-line mb-zooms">
-        <button type="button" data-m3-button data-square class="link" data-a="less" aria-label="Uitzoomen"><span class="mb-icon">{{minus}}</span></button>
-        <button type="button" data-m3-button class="link" data-a="fit" title="Passend maken" aria-label="Passend maken">100%</button>
-        <button type="button" data-m3-button data-square class="link" data-a="more" aria-label="Inzoomen"><span class="mb-icon">{{plus}}</span></button>
+      <div class="mb-line mb-versions" role="group" aria-label="Ontwerpversies en code">
+        <button type="button" data-m3-button data-square class="link" data-a="undo" aria-label="Ongedaan maken"><span class="mb-icon">{{undo-2}}</span></button>
+        <button type="button" data-m3-button data-square class="link" data-a="redo" aria-label="Opnieuw toepassen"><span class="mb-icon">{{redo-2}}</span></button>
         <span class="mb-rule"></span>
-        <button type="button" data-m3-button data-m3-toggle class="link" data-a="compare" aria-label="Vergelijken met versie 1" title="Vergelijken met versie 1"><span class="mb-icon">{{columns-2}}</span><span>Vergelijken</span></button>
+        <button type="button" class="link mb-code-switch" data-m3-button data-square data-m3-toggle aria-pressed="false" aria-controls="mb-code" aria-label="Code" data-tip="Code tonen"><span class="mb-icon">{{code-xml}}</span></button>
+      </div>
+      <div class="mb-line mb-format" role="group" aria-label="Tekstopmaak">
+        <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="strong" aria-label="Vet"><span class="mb-icon">{{bold}}</span></button>
+        <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="em" aria-label="Cursief"><span class="mb-icon">{{italic}}</span></button>
+        <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="underline" aria-label="Onderstrepen"><span class="mb-icon">{{underline}}</span></button>
+        <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="s" aria-label="Doorhalen"><span class="mb-icon">{{strikethrough}}</span></button>
+        <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="sub" aria-label="Subscript"><span class="mb-icon">{{subscript}}</span></button>
+        <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="sup" aria-label="Superscript"><span class="mb-icon">{{superscript}}</span></button>
+        <span class="mb-rule"></span>
+        <button type="button" class="link" data-square data-m3-button data-m3-toggle data-link-command="edit" aria-label="Link bewerken"><span class="mb-icon">{{link}}</span></button>
+        <button type="button" class="link" data-square data-m3-button data-link-command="remove" aria-label="Link verwijderen"><span class="mb-icon">{{unlink}}</span></button>
+        <span class="mb-rule"></span>
+        <label class="link" data-m3-button data-square><span class="mb-icon">{{type}}</span><select class="filled" data-m3-button data-format="family" aria-label="Lettertype"><option value="">Lettertype</option></select></label>
+        <label class="link" data-m3-button data-square><span class="mb-icon">{{case-sensitive}}</span><select class="filled" data-m3-button data-format="size" aria-label="Grootte"><option value="">Grootte</option><option>10px</option><option>12px</option><option>14px</option><option>16px</option><option>18px</option><option>20px</option><option>22px</option><option>24px</option><option>28px</option><option>32px</option><option>36px</option><option>40px</option><option>44px</option><option>48px</option><option>56px</option><option>64px</option><option>72px</option><option>80px</option><option>88px</option><option>96px</option><option>112px</option><option>120px</option></select></label>
+        <button type="button" class="link" data-m3-button data-square data-format="color" aria-label="Tekstkleur" aria-haspopup="dialog" aria-expanded="false"><span class="mb-icon">{{baseline}}</span></button>
+        <button type="button" class="link" data-m3-button data-square data-format="background" aria-label="Markeerkleur" aria-haspopup="dialog" aria-expanded="false"><span class="mb-icon">{{highlighter}}</span></button>
+        <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="clear" aria-label="Opmaak wissen"><span class="mb-icon">{{eraser}}</span></button>
+        <span class="mb-rule"></span>
+        <button type="button" class="link" data-m3-button data-square data-history="undo" aria-label="Tekstwijziging ongedaan maken"><span class="mb-icon">{{undo-2}}</span></button>
+        <button type="button" class="link" data-m3-button data-square data-history="redo" aria-label="Tekstwijziging opnieuw toepassen"><span class="mb-icon">{{redo-2}}</span></button>
       </div>
     </div>
-    <div class="mb-line mb-format" role="group" aria-label="Tekstopmaak">
-      <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="strong" aria-label="Vet" title="Vet"><span class="mb-icon">{{bold}}</span></button>
-      <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="em" aria-label="Cursief" title="Cursief"><span class="mb-icon">{{italic}}</span></button>
-      <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="underline" aria-label="Onderstrepen" title="Onderstrepen"><span class="mb-icon">{{underline}}</span></button>
-      <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="s" aria-label="Doorhalen" title="Doorhalen"><span class="mb-icon">{{strikethrough}}</span></button>
-      <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="sub" aria-label="Subscript" title="Subscript"><span class="mb-icon">{{subscript}}</span></button>
-      <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="sup" aria-label="Superscript" title="Superscript"><span class="mb-icon">{{superscript}}</span></button>
-      <button type="button" class="link" data-m3-button data-square data-m3-toggle data-format="clear" aria-label="Opmaak wissen" title="Opmaak wissen"><span class="mb-icon">{{eraser}}</span></button>
-      <select class="filled" data-m3-button data-format="family" aria-label="Lettertype"><option value="">Lettertype</option><option>Georgia</option><option>Arial</option><option>Verdana</option><option>Tahoma</option></select>
-      <select class="filled" data-m3-button data-format="size" aria-label="Grootte"><option value="">Grootte</option><option>10px</option><option>12px</option><option>14px</option><option>16px</option><option>18px</option><option>20px</option><option>22px</option><option>24px</option><option>28px</option><option>32px</option><option>36px</option><option>40px</option><option>44px</option><option>48px</option><option>56px</option><option>64px</option><option>72px</option><option>80px</option><option>88px</option><option>96px</option><option>112px</option><option>120px</option></select>
-      <label data-m3-button data-square class="link" title="Tekstkleur"><span class="mb-icon">{{baseline}}</span><input data-format="color" aria-label="Tekstkleur" type="color" value="#1265aa"></label>
-      <label data-m3-button data-square class="link" title="Markeerkleur"><span class="mb-icon">{{highlighter}}</span><input data-format="background" aria-label="Markeerkleur" type="color" value="#ffdf80"></label>
-    </div>
+    {{inspector}}
+    {{viewer}}
+    {{tooltip}}
+    {{color-picker}}
+    <form class="mb-line mb-link-bar" hidden>
+      <input type="text" maxlength="512" placeholder="https:// of /pagina" aria-label="Linkadres">
+      <button type="submit" class="filled" data-m3-button>Toepassen</button>
+      <button type="button" data-m3-button data-square class="link" aria-label="Sluiten"><span class="mb-icon">{{x}}</span></button>
+      <span role="alert"></span>
+    </form>
     <div id="mb-stage">
       <div id="mb-scroll" role="region" aria-label="Ontwerp" tabindex="0">
         <div id="mb-frame">
@@ -65,15 +91,8 @@
     </div>
     <div class="mb-line mb-action">
       <button type="button" data-m3-button data-m3-toggle class="link mb-select" data-a="selection" aria-label="Selectie wissen"><span class="mb-icon">{{mouse-pointer-2}}</span><span id="mb-selected">Klik op een element</span><span class="mb-icon mb-clear">{{x}}</span></button>
-      <button type="button" data-m3-button class="link" data-a="edit" aria-label="Bewerken" title="Bewerken" hidden><span class="mb-icon">{{square-pen}}</span><span>Bewerken</span></button>
       <input id="mb-image-file" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Afbeelding kiezen" aria-describedby="mb-feedback" hidden>
-      <button type="button" data-m3-button class="link" data-a="replace" aria-describedby="mb-feedback" title="Afbeelding vervangen" hidden><span class="mb-icon">{{square-pen}}</span><span>Vervangen</span></button>
       <template id="mb-spinner">{{loader-circle}}</template>
-      <div class="mb-line mb-edit-actions">
-        <span id="mb-count"></span>
-        <button type="button" data-m3-button class="link" data-a="cancel-edit">Annuleren</button>
-        <button type="button" data-m3-button class="primary" data-a="save-edit">Opslaan</button>
-      </div>
       <button type="button" data-m3-button class="primary" data-a="approve">Goedkeuren</button>
     </div>
   </div>

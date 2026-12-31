@@ -1,3 +1,13 @@
+function japanLink(value) {
+    return (
+        typeof value === 'string' &&
+        new TextEncoder().encode(value).length <= 512 &&
+        !/[\x00-\x20\x7f\\<>"']/.test(value) &&
+        /^(?:https?:\/\/[a-z0-9][a-z0-9.-]*(?::[0-9]{1,5})?(?:[/?#].*)?|\/(?!\/).*|#.+|mailto:[^@]+@[^@]+|tel:\+?[0-9()-]+)$/i.test(
+            value,
+        )
+    );
+}
 // Mirror the inline subset of Blocks Form.setTextEditorEvents. Only typed
 // ranges cross the bridge. Neither chat nor pasted markup is executable HTML.
 var previewStyles = {
@@ -5,7 +15,7 @@ var previewStyles = {
     color: ['color', /^#[\da-f]{6}$/i],
     background: ['background-color', /^#[\da-f]{6}$/i],
     size: ['font-size', /^(?:[89]|[1-9]\d|1[01]\d|120)px$/],
-    family: ['font-family', /^(?:Arial|Georgia|Verdana|Tahoma)$/],
+    family: ['font-family', { test: (value) => japanDesign.fonts.includes(value) }],
 };
 var previewTags = ['strong', 'em', 's', 'sub', 'sup'];
 function previewMarks(text, marks) {
@@ -21,6 +31,7 @@ function previewMarks(text, marks) {
         if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > chars.length) continue;
         if (
             !previewTags.includes(key) &&
+            !(key === 'link' && japanLink(value)) &&
             !(Object.hasOwn(previewStyles, key) && previewStyles[key][1].test(value))
         )
             continue;
@@ -30,7 +41,7 @@ function previewMarks(text, marks) {
 }
 function previewRanges(chars) {
     const ranges = [];
-    for (const key of [...previewTags, ...Object.keys(previewStyles)]) {
+    for (const key of [...previewTags, ...Object.keys(previewStyles), 'link']) {
         for (let i = 0; i < chars.length;) {
             const value = chars[i][key];
             let j = i + 1;
@@ -50,6 +61,16 @@ function previewInline(target, text, marks) {
         let end = i + 1;
         while (end < chars.length && JSON.stringify(attrs) === JSON.stringify(chars[end])) end++;
         let node = target;
+        if (attrs.link) {
+            const inEditor = target.closest('[data-part]') || target.hasAttribute('contenteditable');
+            const attr = inEditor ? 'data-link' : 'href';
+            let anchor = target.lastElementChild;
+            if (!anchor || anchor.getAttribute(attr) !== attrs.link || anchor !== target.lastChild) {
+                anchor = target.appendChild(document.createElement(inEditor ? 'span' : 'a'));
+                anchor.setAttribute(attr, attrs.link);
+            }
+            node = anchor;
+        }
         for (const tag of previewTags) if (attrs[tag]) node = node.appendChild(document.createElement(tag));
         const styles = Object.keys(previewStyles)
             .filter((key) => attrs[key])
@@ -71,6 +92,29 @@ function bindPreviewFormat(root, field, text, marks, notify) {
     const bar = root.querySelector('.mb-format');
     const controller = new AbortController();
     const listen = (el, event, handler) => el.addEventListener(event, handler, { signal: controller.signal });
+    const part = japanKind(field.closest('[data-part]').dataset.part);
+    const links = root.querySelector('.mb-link-bar');
+    const address = links.querySelector('input');
+    const editLink = bar.querySelector('[data-link-command=edit]');
+    const unlink = bar.querySelector('[data-link-command=remove]');
+    editLink.hidden = unlink.hidden = !japanDesign.parts[part].link;
+    const picker = root.querySelector('[data-m3-color-picker]');
+    const labels = {
+        hue: 'Tint',
+        saturation: 'Verzadiging',
+        brightness: 'Helderheid',
+        hex: 'Hexkleur',
+        palette: 'Websitekleuren',
+        invalid: 'Gebruik zes hextekens, bijvoorbeeld #143c3c.',
+        clear: 'Wissen',
+        cancel: 'Annuleren',
+        apply: 'Toepassen',
+    };
+    const fonts = bar.querySelector('[data-format=family]');
+    fonts.replaceChildren(
+        new Option('Lettertype', ''),
+        ...japanDesign.fonts.map((name) => new Option(name, name)),
+    );
     let chars = previewMarks(text, marks),
         start = 0,
         end = chars.length;
@@ -94,20 +138,38 @@ function bindPreviewFormat(root, field, text, marks, notify) {
         end = start + Array.from(range.toString()).length;
         buttons();
     }
+    const undoButton = bar.querySelector('[data-history=undo]');
+    const redoButton = bar.querySelector('[data-history=redo]');
+    listen(undoButton, 'click', () => undo(false));
+    listen(redoButton, 'click', () => undo(true));
     function buttons() {
+        undoButton.disabled = !history.length;
+        redoButton.disabled = !future.length;
         const selected = chars.slice(start, end);
+        const active = selected.length
+            ? selected.some((c) => c.link)
+            : !!(chars[start]?.link || chars[start - 1]?.link);
+        editLink.setAttribute('aria-pressed', String(active));
+        unlink.disabled = !active;
         for (const input of bar.querySelectorAll('[data-format]')) {
             const key = input.dataset.format;
             const value = selected[0]?.[key];
             const uniform = value && selected.every((row) => row[key] === value);
+            if (input.hasAttribute('aria-haspopup')) {
+                input.style.setProperty('--swatch', uniform ? value : 'transparent');
+                continue;
+            }
             if (input.matches('button') && key !== 'clear')
                 input.setAttribute('aria-pressed', String(!!uniform));
             if (input.matches('select')) input.value = uniform ? value : '';
-            if (input.matches('input') && uniform) input.value = value;
         }
     }
     function paint() {
         previewInline(field, text, previewRanges(chars));
+        restoreSelection();
+        notify();
+    }
+    function restoreSelection() {
         field.focus({ preventScroll: true });
         const nodes = document.createTreeWalker(field, NodeFilter.SHOW_TEXT);
         let offset = 0;
@@ -129,7 +191,6 @@ function bindPreviewFormat(root, field, text, marks, notify) {
         selection.removeAllRanges();
         selection.addRange(range);
         buttons();
-        notify();
     }
     function checkpoint() {
         history.push(snapshot());
@@ -171,10 +232,97 @@ function bindPreviewFormat(root, field, text, marks, notify) {
         if (e.target.closest('button')) e.preventDefault();
     });
     listen(bar, 'click', (e) => {
-        const key = e.target.closest('button')?.dataset.format;
-        if (key) apply(key, key === 'underline' ? 'underline' : true);
+        const button = e.target.closest('button');
+        const key = button?.dataset.format;
+        if (!key) return;
+        if (key !== 'color' && key !== 'background')
+            return apply(key, key === 'underline' ? 'underline' : true);
+        read();
+        if (start === end) {
+            root.querySelector('#mb-feedback').textContent = 'Selecteer eerst de tekst die je wilt opmaken.';
+            return;
+        }
+        links.hidden = true;
+        const selection = chars.slice(start, end);
+        // The block may already have a theme or chat-applied text color.
+        const rgb = getComputedStyle(field).color.match(/^rgb\((\d+), (\d+), (\d+)\)$/);
+        const inherited = rgb
+            ? '#' +
+              rgb
+                  .slice(1)
+                  .map((n) => Number(n).toString(16).padStart(2, '0'))
+                  .join('')
+            : japanDesign.colors.Inkt;
+        const value = selection[0][key];
+        openEmbeddedColorPicker(picker, button, {
+            value: value ?? (key === 'color' ? inherited : '#ffdf80'),
+            swatches: japanDesign.colors,
+            labels: { ...labels, clear: selection.some((row) => row[key]) ? labels.clear : null },
+            signal: controller.signal,
+            onCancel: restoreSelection,
+            onChange: (color) =>
+                selection.every((row) => (row[key] ?? null) === color)
+                    ? restoreSelection()
+                    : apply(key, color),
+        });
     });
     listen(bar, 'change', (e) => apply(e.target.dataset.format, e.target.value));
+    function link(action) {
+        if (start === end) {
+            const url = chars[start]?.link || chars[start - 1]?.link;
+            if (!url) {
+                root.querySelector('#mb-feedback').textContent = 'Selecteer eerst tekst voor de link.';
+                return;
+            }
+            while (start > 0 && chars[start - 1].link === url) start--;
+            while (end < chars.length && chars[end].link === url) end++;
+        }
+        if (action === 'remove') {
+            links.hidden = true;
+            return apply('link', null);
+        }
+        links.hidden = false;
+        links.querySelector('[role=alert]').textContent = '';
+        address.value = chars[start]?.link ?? '';
+        address.focus();
+        address.select();
+    }
+    listen(editLink, 'click', () => link('edit'));
+    listen(unlink, 'click', () => link('remove'));
+    listen(links, 'submit', (e) => {
+        e.preventDefault();
+        if (!japanLink(address.value.trim())) {
+            links.querySelector('[role=alert]').textContent =
+                'Gebruik https://, http://, /, #, mailto: of tel:.';
+            return;
+        }
+        links.hidden = true;
+        apply('link', address.value.trim());
+    });
+    function cancelLink() {
+        links.hidden = true;
+        paint();
+    }
+    listen(links.querySelector('[type=button]'), 'click', cancelLink);
+    listen(links, 'keydown', (e) => {
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            e.stopPropagation();
+            cancelLink();
+        }
+    });
+    listen(field, 'keydown', (e) => {
+        if (e.key === 'Enter' && part === 'copy' && !e.isComposing && !e.ctrlKey && !e.metaKey) {
+            e.preventDefault();
+            e.stopPropagation();
+            insert('\n');
+        }
+        if (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey) && !editLink.hidden) {
+            e.preventDefault();
+            read();
+            link('edit');
+        }
+    });
     listen(field, 'keydown', (e) => {
         if (e.isComposing || !(e.ctrlKey || e.metaKey)) return;
         const key = e.key.toLowerCase();
@@ -221,13 +369,17 @@ function bindPreviewFormat(root, field, text, marks, notify) {
         ];
         text = next;
         read();
+        buttons();
         notify();
     }
     listen(field, 'input', input);
     listen(field, 'paste', (e) => {
         if (!e.clipboardData) return;
         e.preventDefault();
-        const value = e.clipboardData.getData('text/plain').replace(/[\r\n]+/g, ' ');
+        const value = e.clipboardData.getData('text/plain');
+        insert(part === 'copy' ? value.replace(/\r\n?/g, '\n') : value.replace(/[\r\n]+/g, ' '));
+    });
+    function insert(value) {
         if (!value) return;
         const selection = window.getSelection();
         if (
@@ -240,9 +392,16 @@ function bindPreviewFormat(root, field, text, marks, notify) {
         range.deleteContents();
         const node = document.createTextNode(value);
         range.insertNode(node);
+        // Chromium needs a caret position after a trailing newline.
+        if (
+            value.endsWith('\n') &&
+            field.textContent.endsWith('\n') &&
+            !field.lastElementChild?.matches('br')
+        )
+            field.append(document.createElement('br'));
         selection.collapse(node, node.length);
         input();
-    });
+    }
     previewInline(field, text, marks);
     buttons();
     return {
@@ -258,6 +417,7 @@ function bindPreviewFormat(root, field, text, marks, notify) {
             );
         },
         close() {
+            links.hidden = true;
             controller.abort();
         },
     };

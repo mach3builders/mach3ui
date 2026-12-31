@@ -1,0 +1,17 @@
+[data-m3-tooltip] {
+    position: fixed;
+    inset: auto;
+    z-index: 100;
+    margin: 0;
+    padding: 8px 10px;
+    border: 1px solid light-dark(transparent, rgb(255 255 255 / 10%));
+    border-radius: 6px;
+    background: light-dark(#262626, #404040);
+    color: white;
+    font:
+        500 12px/16px system-ui,
+        sans-serif;
+    max-width: calc(100vw - 16px);
+    overflow-wrap: anywhere;
+    pointer-events: none;
+}

@@ -29,6 +29,15 @@ Use a sibling CSS file for component styling and JavaScript only for behavior.
 Shared values, themes and layout live in `styles/`. Use Ui::workspace for the initial panel and optional product launcher.
 The consumer supplies screen order, copy, callbacks and data.
 
+## Colors
+
+Always use the shared Embedded Flux color picker for color selection (M3-221).
+Render `Ui::colorPicker()` once alongside the controls and use `openEmbeddedColorPicker(dialog, trigger, options)` from the module.
+The trigger has an accessible name and `aria-haspopup="dialog"`. Pass an opaque hex `value`, named hex `swatches`,
+localized `labels` (hue, saturation, brightness, hex, palette, invalid, cancel, apply and optional clear) and `onChange`.
+The callback receives a lowercase #rrggbb value or null for clear. Dismissal calls only `onCancel`.
+An optional AbortSignal closes the picker when the editor is disposed.
+
 ## Standalone pages
 
 Ui::page renders one complete HTML document including the brand header and optional
@@ -135,8 +144,11 @@ for a content-sized inline card and resume host auto-sizing.
 
 Pass a third callback to `createBlockPreview` to enable plain-text editing.
 A single click selects for chat. Double-click, press F2, or select **Bewerken**
-to edit the title, label, paragraph or button. Enter or **Opslaan** commits one
-version. Escape or **Annuleren** discards the draft. The callback receives
+to edit the title, label, paragraph or button. Leaving the text editor or
+the settings panel saves one changed revision. Formatting controls, the color
+picker and link input belong to the editor. Enter also commits (Ctrl/Cmd+Enter
+for paragraphs). Escape discards the active draft. Undo restores the previous
+revision after saving. The callback receives
 `{ part, value, device, version, latest }` and returns the confirmed version.
 The host must guard the write against stale versions. Incoming changes never
 replace an open draft. Selection context includes the complete visible copy.

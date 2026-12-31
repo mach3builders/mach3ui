@@ -1,0 +1,301 @@
+#mb-preview .mb-head {
+    display: flex;
+    align-items: center;
+    padding: 10px 16px;
+    gap: 12px;
+    position: relative;
+    z-index: 2;
+    flex: none;
+}
+#mb-preview .mb-head .mb-line {
+    flex-wrap: nowrap;
+}
+#mb-preview .mb-head .mb-brand {
+    --logo-height: 12px;
+    margin-right: auto;
+    display: block;
+}
+#mb-preview .mb-head [data-square] {
+    width: 32px;
+    height: 32px;
+    min-height: 32px;
+    padding: 0;
+    place-items: center;
+    display: inline-grid;
+    flex: none;
+}
+#mb-preview .mb-toolbar {
+    gap: 12px;
+}
+#mb-preview :is(.mb-tools, .mb-versions)::before {
+    content: '';
+    width: 1px;
+    height: 16px;
+    margin-right: 12px;
+    background: var(--line);
+}
+#mb-preview .mb-head .mb-rule {
+    margin: 0 10px;
+}
+#mb-preview .mb-head .mb-icon {
+    align-items: center;
+    justify-content: center;
+}
+#mb-preview .mb-head [aria-pressed='true'] .lucide {
+    color: var(--ink);
+}
+#mb-preview .mb-display {
+    gap: 4px;
+    position: relative;
+}
+#mb-view {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 9px);
+    padding: 6px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    border-radius: 12px;
+    box-shadow: 0 6px 18px rgb(0 0 0 / 14%);
+    z-index: 3;
+}
+#mb-preview [data-a='fit'] {
+    min-width: 52px;
+    padding-inline: 4px;
+    white-space: nowrap;
+    justify-content: center;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+}
+#mb-preview[data-editing] :is(.mb-toolbar, .mb-versions),
+#mb-preview:not([data-editing]) .mb-format {
+    display: none;
+}
+#mb-preview .mb-format {
+    gap: 1px;
+}
+#mb-preview .mb-format label {
+    position: relative;
+}
+#mb-preview .mb-format label:focus-within {
+    outline: 2px solid var(--brand);
+    outline-offset: 1px;
+    border-radius: var(--radius);
+}
+#mb-preview .mb-format [aria-haspopup='dialog'] {
+    position: relative;
+}
+#mb-preview .mb-format [aria-haspopup='dialog']::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    width: 16px;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--swatch, transparent);
+}
+#mb-preview .mb-format label select {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+    margin: 0;
+    padding: 0;
+}
+#mb-preview .mb-format:has([data-link-command][hidden]) .mb-rule:first-of-type {
+    display: none;
+}
+#mb-preview .mb-format .mb-rule {
+    margin: 0 6px;
+}
+#mb-preview .mb-head:has(.mb-toolbar[hidden]) .mb-versions::before {
+    display: none;
+}
+#mb-preview .mb-head .mb-tools [data-a='settings'] {
+    width: 44px;
+    grid-auto-flow: column;
+    justify-content: center;
+    gap: 2px;
+}
+#mb-preview .mb-tools [data-a='settings'] .mb-icon:last-child .lucide {
+    width: 12px;
+}
+#mb-preview .mb-tools [aria-expanded='true'] .mb-icon:last-child {
+    transform: rotate(180deg);
+}
+#mb-preview[data-inspecting] [data-a='settings'] {
+    opacity: 1;
+    background: var(--wash);
+}
+@container mb (660px < width <= 795px) {
+    #mb-preview:not([data-editing]) .mb-head {
+        padding-inline: 10px;
+        gap: 6px;
+    }
+    #mb-preview .mb-head .mb-brand {
+        --logo-height: 10px;
+    }
+    #mb-preview .mb-toolbar {
+        gap: 6px;
+    }
+    #mb-preview :is(.mb-tools, .mb-versions)::before {
+        margin-right: 6px;
+    }
+    #mb-preview .mb-head .mb-rule {
+        margin: 0 4px;
+    }
+    #mb-preview .mb-head [data-square] {
+        width: 29px;
+    }
+}
+@container mb (max-width:860px) {
+    #mb-preview[data-editing] .mb-head {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+    #mb-preview .mb-format {
+        width: 100%;
+        justify-content: space-between;
+    }
+}
+@container mb (660px < width <= 860px) {
+    #mb-preview[data-editing] .mb-head {
+        flex-wrap: nowrap;
+        padding-inline: 10px;
+    }
+    #mb-preview[data-editing] .mb-brand {
+        --logo-height: 10px;
+    }
+    #mb-preview[data-editing] .mb-format {
+        width: auto;
+    }
+    #mb-preview .mb-format .mb-rule {
+        margin-inline: 2px;
+    }
+    #mb-preview .mb-format [data-square] {
+        width: 29px;
+    }
+}
+@container mb (max-width:660px) {
+    #mb-preview .mb-head {
+        padding: 8px 10px;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    #mb-preview .mb-head .mb-brand {
+        --logo-height: 11px;
+    }
+    #mb-preview .mb-toolbar {
+        gap: 8px;
+        flex: 1;
+        justify-content: space-between;
+    }
+    #mb-preview :is(.mb-tools, .mb-versions)::before {
+        margin-right: 6px;
+    }
+    #mb-preview .mb-head .mb-rule {
+        margin: 0 4px;
+    }
+    #mb-preview .mb-format {
+        display: grid;
+        grid-template-columns: repeat(8, 1fr);
+        justify-items: center;
+        gap: 4px 0;
+    }
+    #mb-preview .mb-format .mb-rule {
+        display: none;
+    }
+    #mb-preview .mb-format [data-history='undo'] {
+        grid-column: -3;
+    }
+    #mb-preview .mb-format:has([data-link-command][hidden]) [data-format='clear'] {
+        grid-row: 1;
+        grid-column: 7;
+    }
+    #mb-preview .mb-format:has([data-link-command][hidden]) {
+        grid-template-columns: repeat(7, 1fr);
+    }
+    #mb-preview .mb-display {
+        position: static;
+    }
+    #mb-view {
+        right: auto;
+        left: 10px;
+        top: calc(100% - 1px);
+    }
+}
+@container mb (max-width:355px) {
+    #mb-preview .mb-head {
+        padding-inline: 7px;
+        column-gap: 4px;
+    }
+    #mb-preview .mb-head [data-square] {
+        width: 29px;
+        height: 32px;
+    }
+    #mb-preview .mb-head .mb-rule {
+        margin: 0 2px;
+    }
+    #mb-preview .mb-display {
+        gap: 1px;
+    }
+    #mb-preview .mb-toolbar {
+        gap: 3px;
+    }
+    #mb-preview :is(.mb-tools, .mb-versions)::before {
+        margin-right: 3px;
+    }
+    #mb-preview .mb-head:has(.mb-toolbar[hidden]) .mb-brand {
+        --logo-height: 9px;
+    }
+}
+
+/* Keep the device and element groups together on narrow screens. */
+@container mb (max-width: 660px) {
+    #mb-preview .mb-toolbar {
+        order: 1;
+        flex-basis: 100%;
+    }
+    #mb-preview .mb-versions::before {
+        display: none;
+    }
+    #mb-preview .mb-tools::before {
+        display: none;
+    }
+}
+@container mb (max-width: 399px) {
+    #mb-preview .mb-head .mb-brand {
+        --logo-height: 9px;
+    }
+    #mb-preview .mb-head .mb-tools [data-a='settings'] {
+        width: 29px;
+    }
+    #mb-preview .mb-tools [data-a='settings'] .mb-icon:last-child {
+        display: none;
+    }
+    #mb-preview .mb-head [data-square] {
+        width: 28px;
+    }
+    #mb-preview .mb-head .mb-rule {
+        margin-inline: 2px;
+    }
+    #mb-preview .mb-display {
+        gap: 1px;
+    }
+}
+
+@container mb (max-width: 315px) {
+    #mb-preview .mb-head .mb-brand {
+        --logo-height: 8px;
+    }
+    #mb-preview .mb-versions [data-square],
+    #mb-preview .mb-toolbar [data-square],
+    #mb-preview .mb-head .mb-tools [data-a='settings'] {
+        width: 25px;
+    }
+    #mb-preview .mb-toolbar .mb-rule {
+        margin: 0;
+    }
+}

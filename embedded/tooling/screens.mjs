@@ -9,6 +9,7 @@ const server = [
     'actions/row',
     'badge/badge',
     'button/submit',
+    'color-picker/color-picker',
     'copy-field/copy-field',
     'copy-field/init',
     'error/alert',
@@ -23,6 +24,7 @@ const server = [
     'product-card/product-card',
     'product-card/product-card.inactive',
     'spinner/spinner',
+    'tooltip/tooltip', // Ui::previewDemo, exercised in testPreview.
     'wordmark/wordmark',
     'workspace/identity',
     'workspace/workspace',

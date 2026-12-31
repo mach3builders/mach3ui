@@ -287,19 +287,61 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         split = 50;
     const current = () => history[idx];
 
-    function textOf({ title, end, label, copy, cta }) {
-        return { title: end ? title + ' ' + end : title, label, copy, cta };
+    function textOf(s) {
+        return Object.fromEntries(japanLayout(s).order.map((id) => [id, japanValue(s, id)]));
     }
-    const limits = { title: 80, label: 48, copy: 320, cta: 40 };
+    const labelOf = (id) => parts[japanKind(id)] + (id.match(/\d+$/) ? ' ' + id.match(/\d+$/)[0] : '');
+    const limit = (id) => japanDesign.parts[japanKind(id)]?.limit;
+    const templates = Object.fromEntries(
+        all('#mb-current .mb-content [data-part]').map((b) => [b.dataset.part, b.cloneNode(true)]),
+    );
+    const inspector = bindJapanInspector(root, {
+        draftKey,
+        preview(layout) {
+            japanStack(live, current(), device, layout, templates);
+            size();
+        },
+        async commit({ layout, alt, next, s, width, latest }) {
+            if (latest !== history.at(-1).n)
+                throw new Error(
+                    'De chat heeft het ontwerp gewijzigd. Druk op Esc om de laatste versie te bekijken.',
+                );
+            const value = JSON.stringify(layout);
+            const result = await saveText({
+                part: 'layout',
+                value,
+                alt,
+                device: width,
+                version: s.n,
+                latest,
+            });
+            selected = next;
+            if (result.version > history.at(-1).n)
+                show(result.version, { ...s.settings, ...result.changes }, width);
+        },
+        finish(saved, failure, trigger) {
+            if (saved || history.at(-1).n > editingVersion) idx = history.length - 1;
+            change(failure || (saved ? 'Opgeslagen als versie ' + current().n + '.' : ''));
+            const fallback = selected ? act('settings') : act('undo');
+            const focus = trigger && !trigger.disabled && !trigger.hidden ? trigger : fallback;
+            if (trigger || document.activeElement === document.body) focus.focus({ preventScroll: true });
+        },
+    });
     const editor = bindPreviewEditor(root, (saved) => {
         if (saved || history.at(-1).n > editingVersion) idx = history.length - 1;
         change(saved ? 'Tekst opgeslagen als versie ' + current().n + '.' : '');
     });
+    bindPreviewAutosave(root, editor, inspector);
     const images = new Map();
     const chooseImage = bindPreviewImage(
         root,
         () =>
-            saveImage && selected === 'art' && !compare && !editor.active && $('#mb-code').hidden
+            saveImage &&
+            selected === 'art' &&
+            !compare &&
+            !editor.active &&
+            !inspector.active &&
+            $('#mb-code').hidden
                 ? { version: current().n, latest: history.at(-1).n }
                 : null,
         saveImage,
@@ -309,19 +351,19 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     );
     let editingVersion;
     function edit(part, recovery) {
-        if (!saveText || !limits[part] || compare || editor.active) return;
+        if (!saveText || !limit(part) || compare || editor.active) return;
         selected = part;
         const base = current();
         editingVersion = history.at(-1).n;
         editor.start(
             $('#mb-current [data-part="' + part + '"]'),
-            parts[part],
+            labelOf(part),
             textOf(base)[part],
-            limits[part],
+            limit(part),
             async (value, marks) => {
                 if (editingVersion !== history.at(-1).n)
                     throw new Error(
-                        'De preview is gewijzigd. Kopieer je tekst en annuleer om de nieuwe versie te bekijken.',
+                        'De preview is gewijzigd. Kopieer je tekst en druk op Esc om de nieuwe versie te bekijken.',
                     );
                 const result = await saveText({
                     part,
@@ -339,14 +381,14 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
                         device,
                     );
             },
-            base.settings?.[part + '_marks'],
+            japanMarks(base, part),
             draftKey?.(),
             { part, version: base.n, latest: editingVersion },
             recovery,
         );
     }
     live.addEventListener('keydown', (event) => {
-        if (event.key === 'F2' && !editor.active) {
+        if (event.key === 'F2' && !editor.active && !inspector.active) {
             event.preventDefault();
             edit(event.target.dataset.part);
         }
@@ -381,25 +423,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         el.classList.toggle('round', s.round);
         const vars = designVars(s, device);
         for (let [k, v] of Object.entries(vars)) el.style.setProperty('--' + k, v);
-        const title = el.querySelector('.mb-headline');
-        const marks = s.settings?.title_marks;
-        title.toggleAttribute('data-formatted', !!marks);
-        if (marks) previewInline(title, textOf(s).title, marks);
-        else {
-            const first = document.createElement('span'),
-                last = document.createElement('em');
-            first.textContent = s.title;
-            last.textContent = s.end;
-            last.hidden = !s.end;
-            title.replaceChildren(first, last);
-        }
-        for (const [key, q] of [
-            ['copy', '.mb-copy'],
-            ['cta', '.mb-cta > span'],
-            ['label', '.mb-kicker > span'],
-        ]) {
-            previewInline(el.querySelector(q), s[key], s.settings?.[key + '_marks'] ?? []);
-        }
+        japanStack(el, s, device, japanLayout(s), templates);
         const canvas = el.querySelector('canvas');
         const image = images.get(s.settings?.image);
         const style = image ? 'image-' + s.settings.image : String(s.night);
@@ -427,39 +451,52 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         const s = current();
         paint(live, s);
         if (compare) paint(original, history[0]);
-        $('#mb-version').replaceChildren(
-            ...history.map((v, i) => new Option('Versie ' + v.n, String(i), false, i === idx)),
-        );
         act('undo').disabled = idx === 0;
         act('redo').disabled = idx === history.length - 1;
         act('compare').disabled = idx === 0;
         act('compare').setAttribute('aria-pressed', compare);
         $('#mb-split').hidden = $('#mb-before').hidden = !compare;
         $('#mb-new').textContent = 'Versie ' + s.n;
-        $('#mb-size').textContent = device + ' px';
         for (let b of all('[data-device]')) b.setAttribute('aria-pressed', +b.dataset.device === device);
+        if (
+            selected &&
+            (selected === 'art' ? japanLayout(s).removeArt : !japanLayout(s).order.includes(selected))
+        )
+            selected = '';
         for (let b of all('#mb-current [data-part]')) {
             b.setAttribute('aria-pressed', b.dataset.part === selected);
             b.setAttribute(
                 'aria-label',
-                parts[b.dataset.part] +
+                labelOf(b.dataset.part) +
                     ' selecteren' +
-                    (b.textContent.trim() ? ' · ' + b.textContent.trim() : ''),
+                    (b.dataset.part === 'art'
+                        ? ' · ' + japanAlt(s)
+                        : b.textContent.trim()
+                          ? ' · ' + b.textContent.trim()
+                          : ''),
             );
         }
         $('#mb-selected').textContent = compare
             ? 'Terug naar bewerken'
-            : parts[selected] || 'Klik op een element';
+            : selected
+              ? labelOf(selected)
+              : 'Klik op een element';
+        act('settings').disabled = !saveText || !selected || compare;
+        inspector.updateActions(selected, japanLayout(s), !act('settings').disabled);
         act('selection').setAttribute('aria-pressed', !!selected || compare);
         act('selection').disabled = !selected && !compare;
         act('replace').hidden = !saveImage || selected !== 'art' || compare;
-        act('edit').hidden = !saveText || !limits[selected] || compare;
+        act('edit').hidden = !act('replace').hidden;
+        act('edit').disabled = !saveText || !limit(selected) || compare;
+        act('view').dataset.tip = compare ? 'Vergelijking stoppen of zoomen' : 'Zoomen en vergelijken';
+        act('compare').dataset.tip = compare ? 'Vergelijking stoppen' : 'Vergelijken met versie 1';
         act('approve').textContent = approved === s.n ? 'Goedgekeurd' : 'Goedkeuren';
         act('approve').disabled = approved === s.n || compare;
         viewer.refresh(s.n);
         size();
     }
-    $('#mb-instance').textContent = 'Kaart ' + instance;
+    root.dataset.instance = instance;
+    bindPreviewToolbar(root);
     const guidance = saveText
         ? 'Klik om te selecteren of dubbelklik om tekst te bewerken.'
         : 'Selecteer een onderdeel en beschrijf je wijziging in de chat.';
@@ -501,16 +538,24 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     root.addEventListener('click', (ev) => {
         const btn = ev.target.closest('button');
         if (!btn || btn.disabled || btn.closest('#mb-code, .mb-code-switch')) return;
-        if (editor.active || btn.closest('.mb-edit-actions')) return;
+        if (editor.active || inspector.active || btn.closest('#mb-inspector')) return;
         const { a, part } = btn.dataset;
-        if (a === 'replace') return;
+        if (a === 'replace' || a === 'view') return;
         if (ev.detail === 2 && saveImage && part === 'art' && !compare) {
             selected = 'art';
             change();
             return chooseImage();
         }
+        if (btn.matches('.mb-tools [data-command]')) {
+            editingVersion = history.at(-1).n;
+            return inspector.run(btn, selected, current(), device, editingVersion);
+        }
+        if (a === 'settings') {
+            editingVersion = history.at(-1).n;
+            return inspector.open(selected, current(), device, editingVersion, labelOf(selected));
+        }
         if (a === 'edit') return edit(selected);
-        if (ev.detail === 2 && saveText && limits[part] && !compare) return edit(part);
+        if (ev.detail === 2 && saveText && limit(part) && !compare) return edit(part);
         if (btn.dataset.device) {
             device = +btn.dataset.device;
             zoom = 1;
@@ -555,7 +600,6 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         if (a === 'more') zoom = Math.min(2, zoom + 0.25);
         change('', a === 'selection' || a === 'compare');
     });
-    $('#mb-version').addEventListener('change', (e) => go(+e.target.value));
     $('#mb-range').addEventListener('input', (e) => {
         split = +e.target.value;
         size();
@@ -586,7 +630,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
             if (image) images.set(version, image);
             if (settings.image && !images.has(settings.image)) return false;
             history.push(state);
-            if (editor.active) return true;
+            if (editor.active || inspector.active) return true;
         }
         idx = history.length - 1;
         compare = false;
@@ -602,16 +646,44 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     }
     // Wait until the host has replayed all revisions before offering a pending edit.
     show.restoreDraft = () => {
-        if (editor.active || !draftKey) return;
+        if (editor.active || inspector.active || !draftKey) return;
         let pending;
         try {
             pending = JSON.parse(sessionStorage.getItem(draftKey()));
         } catch {
             return;
         }
+        if (pending?.inspector) {
+            const base = history[pending.version - 1];
+            if (
+                !base ||
+                ![390, 768, 1280].includes(pending.width) ||
+                !pending.fields ||
+                typeof pending.part !== 'string'
+            )
+                return;
+            if (pending.latest !== history.at(-1).n) {
+                hint.textContent = 'Er is een nieuwere versie. Je lokale instellingen zijn niet toegepast.';
+                return;
+            }
+            if (
+                pending.part === 'art'
+                    ? japanLayout(base).removeArt
+                    : !japanLayout(base).order.includes(pending.part)
+            )
+                return;
+            idx = pending.version - 1;
+            device = pending.width;
+            selected = pending.part;
+            editingVersion = pending.latest;
+            change();
+            inspector.open(selected, base, device, editingVersion, labelOf(selected), pending.fields);
+            hint.textContent = 'Niet-opgeslagen instellingen hersteld.';
+            return;
+        }
         if (
             !pending ||
-            !Object.hasOwn(limits, pending.part) ||
+            !Object.hasOwn(textOf(history[pending.version - 1] ?? initial), pending.part) ||
             typeof pending.text !== 'string' ||
             !Array.isArray(pending.marks) ||
             !history[pending.version - 1] ||

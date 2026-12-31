@@ -78,7 +78,7 @@ function bindPreviewCode(root, getSource) {
         const open = viewer.hidden;
         viewer.hidden = !open;
         toggle.setAttribute('aria-pressed', open);
-        toggle.title = open ? 'Terug naar preview' : 'Code tonen';
+        toggle.dataset.tip = open ? 'Terug naar preview' : 'Code tonen';
         for (const element of preview) element.hidden = open;
         if (open) display();
         else {

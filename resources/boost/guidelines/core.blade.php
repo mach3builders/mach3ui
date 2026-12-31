@@ -6,4 +6,6 @@ Lees via de skill de basisafspraken, componentkeuze en relevante M3-afspraken in
 
 Volg M3-102 en M3-104 voor kopiëren. Gebruik de gedeelde `flux:input readonly copyable`. Koppel een bevestigingsveld via `data-copy-focus` aan het veld-ID. Verplaats de focus alleen na geslaagd kopiëren en laat de gebruiker zelf plakken. Zonder bevestigingsveld blijft de focus op de knop.
 
+Gebruik voor kleurkeuzes in Mach3UI Embedded altijd de gedeelde Flux Color Picker (M3-221).
+
 Generated agent skills are updated by Laravel Boost. Edit the handbook in the Mach3UI package, not individual generated copies. A recorded UI rule is not proof that all applications already implement it.

@@ -1,36 +1,74 @@
 // The demo has no Engine block. Export only the selected design, without editor controls.
 function japanSource(state, designVars, canvas) {
-    const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-    const inline = (part, value = state[part]) =>
-        previewInlineHtml(value, state.settings?.[part + '_marks'] ?? []);
-    const heading = state.settings?.title_marks
-        ? [inline('title', [state.title, state.end].filter(Boolean).join(' '))]
-        : [escape(state.title)];
-    if (state.end && !state.settings?.title_marks) heading.push(`<em>${escape(state.end)}</em>`);
-    const image = canvas.toDataURL('image/webp', 0.82);
-    const html = `<section class="japan">
-  <div class="japan__hero">
-    <div class="japan__content">
-      <p class="japan__label">${inline('label')}</p>
-      <h2 class="japan__title">
-        ${heading.join('\n        ')}
-      </h2>
-      <p class="japan__intro">${inline('copy')}</p>
-      <button type="button" class="japan__cta">
-        ${inline('cta')}
+    const layout = japanLayout(state);
+    const escape = (value) =>
+        value
+            .replaceAll('&', '&amp;')
+            .replaceAll('"', '&quot;')
+            .replaceAll('<', '&lt;')
+            .replaceAll('>', '&gt;');
+    const classes = { title: 'title', copy: 'intro', label: 'label', cta: 'cta', art: 'art' };
+    const selector = (id) =>
+        'japan__' +
+        classes[japanKind(id)] +
+        (id === 'art' ? '' : '-' + (id.slice(japanKind(id).length) || '1'));
+    const content = layout.order
+        .map((id) => {
+            const type = japanKind(id),
+                item = layout.items[id] ?? {};
+            const value = japanValue(state, id),
+                marks = japanMarks(state, id);
+            const inline = previewInlineHtml(value, marks ?? []);
+            const name = 'japan__' + classes[type] + (layout.items[id] ? ' ' + selector(id) : '');
+            if (type === 'title') {
+                const body = marks
+                    ? inline
+                    : escape(state.title) + (state.end ? '\n        <em>' + escape(state.end) + '</em>' : '');
+                return `      <h2 class="${name}${!marks && state.end ? ' japan__title--split' : ''}">\n        ${body}\n      </h2>`;
+            }
+            if (type === 'copy' && (item.list || value.includes('\n'))) {
+                const box = document.createElement('div');
+                japanParagraphs(box, value, marks ?? [], item.list);
+                return `      <div class="${name}">\n        ${box.innerHTML}\n      </div>`;
+            }
+            if (type !== 'cta') return `      <p class="${name}">${inline}</p>`;
+            const tag = japanLink(item.href) ? 'a' : 'button';
+            const attr = tag === 'a' ? 'href="' + escape(item.href) + '"' : 'type="button"';
+            return `      <${tag} ${attr} class="${name}">
+        ${inline}
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 12h14M12 5l7 7-7 7" />
         </svg>
-      </button>
-    </div>
+      </${tag}>`;
+        })
+        .join('\n');
+    const media = layout.items.art ?? {};
+    const art = layout.removeArt
+        ? ''
+        : `
     <div class="japan__art">
       <img
-        src="${image}"
-        alt="${state.settings?.image ? escape(state.settings.alt || '').replaceAll('"', '&quot;') : 'De Fuji en een rode torii aan het meer'}"
+        src="${canvas.toDataURL('image/webp', 0.82)}"
+        alt="${escape(japanAlt(state))}"
       >
-    </div>
+    </div>`;
+    const html = `<section class="japan">
+  <div class="japan__hero">
+    <div class="japan__content">
+${content}
+    </div>${art}
   </div>
 </section>`;
+    function overrides(width, indent) {
+        const rules = [];
+        if (layout.removeArt) rules.push('&__hero { grid-template-columns: 100%; }');
+        for (const [id, item] of Object.entries(layout.items)) {
+            const css = japanStyle(id, item, width, id === layout.order.at(-1));
+            const declarations = Object.entries(css).map(([k, v]) => k + ': ' + v + ';');
+            if (declarations.length) rules.push(`.${selector(id)} { ${declarations.join(' ')} }`);
+        }
+        return rules.map((rule) => '\n' + ' '.repeat(indent) + rule).join('');
+    }
     const desktop = designVars(state, 1280);
     const tablet = designVars(state, 768);
     const mobile = designVars(state, 390);
@@ -58,7 +96,15 @@ function japanSource(state, designVars, canvas) {
         align-items: flex-start;
         min-width: 0;
         padding: ${state.swap ? '68px 56px' : '68px 36px 68px 72px'};
-        gap: ${desktop.gap};
+        > :where(:not(:last-child)) { margin-bottom: ${desktop.gap}; }
+        > * { box-sizing: border-box; max-width: 100%; }
+        a:not(.japan__cta) { color: inherit; text-decoration: underline; }
+        .japan__cta { text-decoration: none; }
+        .japan__intro {
+            p, ul, ol { margin: 0; }
+            p + p { margin-top: .65em; }
+            ul, ol { padding-inline-start: 0; list-style-position: inside; }
+        }
     }
 
     &__label {
@@ -90,11 +136,12 @@ function japanSource(state, designVars, canvas) {
         text-wrap: balance;
 
         em {
-            display: ${state.settings?.title_marks ? 'inline' : 'block'};
+            display: inline;
             line-height: 1.05;
         }
     }
 
+    &__title--split > em:last-child { display: block; }
     &__intro {
         max-width: 465px;
         margin: 0;
@@ -129,6 +176,7 @@ function japanSource(state, designVars, canvas) {
     }
 
     &__art {
+        width: ${state.round ? 'calc(100% - 48px)' : '100%'};
         position: relative;
         order: ${state.swap ? -1 : 0};
         margin: ${state.round ? '32px 24px' : '0'};
@@ -141,6 +189,7 @@ function japanSource(state, designVars, canvas) {
             width: 100%;
             height: 100%;
             object-fit: cover;
+            object-position: ${media.position?.replace('-', ' ') ?? 'center'};
         }
     }
 
@@ -152,7 +201,7 @@ function japanSource(state, designVars, canvas) {
 
         &__content {
             padding: 44px 26px 44px 36px;
-            gap: ${tablet.gap};
+            > :where(:not(:last-child)) { margin-bottom: ${tablet.gap}; }
         }
 
         &__label {
@@ -181,7 +230,7 @@ function japanSource(state, designVars, canvas) {
 
         &__content {
             padding: 30px 26px;
-            gap: ${mobile.gap};
+            > :where(:not(:last-child)) { margin-bottom: ${mobile.gap}; }
         }
 
         &__title { font-size: ${mobile.heading}; }
@@ -194,8 +243,16 @@ function japanSource(state, designVars, canvas) {
         &__art {
             order: ${state.top ? -1 : 1};
             height: 254px;
+            width: ${state.round ? 'calc(100% - 40px)' : '100%'};
             margin: ${state.round ? (state.top ? '20px 20px 0' : '0 20px 20px') : '0'};
         }
+    }
+
+    @container japan (width > 900px) {${overrides(1280, 8)}
+    }
+    @container japan (560px < width <= 900px) {${overrides(768, 8)}
+    }
+    @container japan (width <= 560px) {${overrides(390, 8)}
     }
 }`;
     return { html, less };

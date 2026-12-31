@@ -1,0 +1,157 @@
+#mb-preview[data-inspecting] .mb-action {
+    display: none;
+}
+#mb-inspector {
+    padding: 16px 20px;
+    background: var(--paper);
+    display: grid;
+    gap: 24px;
+    border-top: 1px solid var(--line);
+    grid-template-rows: minmax(0, 1fr);
+    max-height: min(520px, max(240px, 60dvh));
+    overflow: auto;
+    overscroll-behavior: contain;
+    flex: none;
+}
+#mb-preview[data-fill] #mb-inspector {
+    max-height: min(45vh, 48%);
+    flex-shrink: 0;
+}
+#mb-preview :is(.mb-inspector-top, .mb-scope) {
+    justify-content: space-between;
+    gap: 8px;
+}
+#mb-preview .mb-inspector-top strong {
+    overflow-wrap: anywhere;
+}
+#mb-preview .mb-inspector-top {
+    flex-wrap: wrap;
+}
+#mb-preview .mb-scope {
+    color: var(--quiet);
+    font-size: 13px;
+}
+#mb-preview .mb-fields {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(120px, 100%), 1fr));
+    gap: 16px;
+}
+#mb-preview .mb-fields [data-group] {
+    display: contents;
+}
+#mb-preview .mb-fields label {
+    display: flex;
+    flex-direction: column;
+    justify-content: end;
+    gap: 8px;
+    min-width: 0;
+    font-size: 13px;
+    font-weight: 500;
+}
+#mb-preview .mb-fields .mb-wide {
+    grid-column: 1/-1;
+}
+#mb-preview .mb-fields :is(input, select) {
+    width: 100%;
+    min-width: 0;
+}
+#mb-preview :is(#mb-inspector, .mb-link-bar) [role='alert'] {
+    margin-right: auto;
+    font-size: 13px;
+    color: var(--danger, var(--ink));
+}
+#mb-preview .mb-link-bar {
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+}
+#mb-preview .mb-link-bar input {
+    flex: 1;
+    min-width: 128px;
+}
+#mb-preview .mb-link-bar [role='alert']:not(:empty) {
+    flex-basis: 100%;
+}
+#mb-preview .mb-site .mb-copy :is(p, ol, ul) {
+    margin: 0;
+}
+#mb-preview .mb-site .mb-copy :is(ol, ul) {
+    list-style-position: inside;
+    padding-inline-start: 0;
+}
+#mb-preview .mb-site .mb-copy ul {
+    list-style: disc;
+}
+#mb-preview .mb-site .mb-copy ol {
+    list-style: decimal;
+}
+#mb-preview .mb-site .mb-copy p + p {
+    margin-block-start: 0.65em;
+}
+#mb-preview .mb-site .mb-editing.mb-copy {
+    white-space: pre-wrap;
+}
+#mb-preview .mb-site .mb-headline[data-formatted] > span {
+    display: inline;
+}
+#mb-preview .mb-site [data-link] {
+    text-decoration: underline;
+    text-underline-offset: 0.14em;
+}
+@container mb (max-width: 555px) {
+    #mb-inspector {
+        padding: 12px;
+    }
+    #mb-preview .mb-fields {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+    }
+}
+#mb-preview :is(.mb-fields, .mb-link-bar) input {
+    margin-top: 0;
+}
+#mb-preview #mb-inspector [role='alert']:empty {
+    display: none;
+}
+#mb-preview #mb-inspector [role='alert'] {
+    color: var(--invalid);
+}
+
+#mb-preview .mb-fields .mb-picker {
+    margin: 0;
+}
+#mb-preview .mb-fields select {
+    border: 1px solid var(--field-line);
+    background-color: var(--surface);
+    color: var(--field-ink);
+    border-radius: var(--radius);
+    cursor: pointer;
+    padding-inline-start: 12px;
+}
+#mb-preview .mb-fields .mb-picker select {
+    height: 2.5rem;
+    font: inherit;
+}
+#mb-preview .mb-fields select:hover {
+    background-color: var(--button-hover);
+}
+#mb-preview .mb-properties {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    overflow: auto;
+    padding: 4px;
+    margin: -4px;
+    overscroll-behavior: contain;
+    min-height: 0;
+}
+#mb-preview[data-inspecting] #mb-feedback:has(.mb-guide) {
+    display: none;
+}
+/* Keep copy properties balanced in two rows on a typical inline card. */
+@container mb (555px < width <= 925px) {
+    #mb-preview .mb-fields:has([data-group='global']:not([hidden]) label:not([hidden]) [name='list']) {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}

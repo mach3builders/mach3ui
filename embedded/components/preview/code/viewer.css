@@ -1,6 +1,3 @@
-#mb-preview .mb-code-switch {
-    margin-inline-start: 8px;
-}
 #mb-code {
     border-top: 1px solid var(--line);
 }
@@ -99,16 +96,6 @@
 }
 #mb-source .mb-token-number {
     color: light-dark(#9a3412, #fdba74);
-}
-@container mb (max-width: 580px) {
-    #mb-preview #mb-instance,
-    #mb-preview .mb-code-switch > span:last-child {
-        display: none;
-    }
-    #mb-preview .mb-code-switch {
-        margin-inline-start: 2px;
-        padding-inline: 8px;
-    }
 }
 @container mb (max-width: 400px) {
     #mb-code .mb-code-tools,
