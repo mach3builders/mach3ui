@@ -56,7 +56,7 @@ export async function testPreview(browser, dir) {
         use Mach3Builders\Embedded\Ui;
         echo '<!doctype html><style>'.Ui::previewStyles().'</style><body data-mach3-ui>'.Ui::previewDemo()
             .'<button type="button" id="reference" data-m3-button>+</button>'
-            .'<script>'.Ui::previewModule().'window.show = createBlockPreview(async()=>{}, "test", async ({latest})=>({version:latest+1})); show(1, {});</script>';
+            .'<script>'.Ui::previewModule().'window.show = createBlockPreview(async()=>{}, "test", async ({latest})=>({version:latest+1}), async()=>{}); show(1, {});</script>';
     `,
         ],
         { cwd: dir, encoding: 'utf8' },
@@ -87,6 +87,9 @@ export async function testPreview(browser, dir) {
                     'dashed',
                 );
             }
+            await page.locator('#mb-current .mb-art').click();
+            await check(page, action('replace'), 'link');
+            await action('selection').click();
             await parts.first().click();
             await check(page, action('selection'), 'filled');
             await action('selection').click();

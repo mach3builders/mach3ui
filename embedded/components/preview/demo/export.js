@@ -22,7 +22,7 @@ function japanSource(state, designVars, canvas) {
     <div class="japan__art">
       <img
         src="${image}"
-        alt="De Fuji en een rode torii aan het meer"
+        alt="${state.settings?.image ? escape(state.settings.alt || '').replaceAll('"', '&quot;') : 'De Fuji en een rode torii aan het meer'}"
       >
     </div>
   </div>

@@ -147,6 +147,7 @@ final class Ui
     {
         return 'function defaultJapanText() { return '.json_encode(self::previewText(), JSON_THROW_ON_ERROR | JSON_HEX_TAG).'; }'
             .self::read('components/preview/code/viewer.js')
+            .self::read('components/preview/demo/image.js')
             .self::read('components/preview/demo/editor.js')
             .self::read('components/preview/demo/export.js')
             .self::read('components/preview/demo/preview.js');

@@ -1,4 +1,4 @@
-function createBlockPreview(onSelection, instance, saveText) {
+function createBlockPreview(onSelection, instance, saveText, saveImage) {
     const root = document.getElementById('mb-preview'),
         $ = (s) => root.querySelector(s),
         all = (s) => Array.from(root.querySelectorAll(s)),
@@ -295,6 +295,18 @@ function createBlockPreview(onSelection, instance, saveText) {
         if (saved || history.at(-1).n > editingVersion) idx = history.length - 1;
         change(saved ? 'Tekst opgeslagen als versie ' + current().n + '.' : '');
     });
+    const images = new Map();
+    const chooseImage = bindPreviewImage(
+        root,
+        () =>
+            saveImage && selected === 'art' && !compare && !editor.active && $('#mb-code').hidden
+                ? { version: current().n, latest: history.at(-1).n }
+                : null,
+        saveImage,
+        (message) => {
+            hint.textContent = message;
+        },
+    );
     let editingVersion;
     function edit(part) {
         if (!saveText || !limits[part] || compare || editor.active) return;
@@ -370,9 +382,14 @@ function createBlockPreview(onSelection, instance, saveText) {
             el.querySelector(q).textContent = val;
         el.querySelector('.mb-headline em').hidden = !s.end;
         const canvas = el.querySelector('canvas');
-        if (canvas.dataset.style !== String(s.night)) {
-            printArt(canvas, s.night);
-            canvas.dataset.style = String(s.night);
+        const image = images.get(s.settings?.image);
+        const style = image ? 'image-' + s.settings.image : String(s.night);
+        if (canvas.dataset.style !== style) {
+            canvas.width = image?.naturalWidth ?? 1100;
+            canvas.height = image?.naturalHeight ?? 1100;
+            if (image) canvas.getContext('2d').drawImage(image, 0, 0);
+            else printArt(canvas, s.night);
+            canvas.dataset.style = style;
         }
     }
     function size() {
@@ -416,6 +433,7 @@ function createBlockPreview(onSelection, instance, saveText) {
             : parts[selected] || 'Klik op een element';
         act('selection').setAttribute('aria-pressed', !!selected || compare);
         act('selection').disabled = !selected && !compare;
+        act('replace').hidden = !saveImage || selected !== 'art' || compare;
         act('edit').hidden = !saveText || !limits[selected] || compare;
         act('approve').textContent = approved === s.n ? 'Goedgekeurd' : 'Goedkeuren';
         act('approve').disabled = approved === s.n || compare;
@@ -428,7 +446,13 @@ function createBlockPreview(onSelection, instance, saveText) {
         : 'Selecteer een onderdeel en beschrijf je wijziging in de chat.';
     function change(message, notify = true) {
         render();
-        hint.textContent = message || (selected ? 'Beschrijf de wijziging in de chat.' : '');
+        const tipText =
+            selected === 'art' && saveImage
+                ? 'Kies, sleep of plak een JPG, PNG of WebP (max. 10 MB). Of vraag de chat om een illustratie.'
+                : selected
+                  ? 'Beschrijf de wijziging in de chat.'
+                  : '';
+        hint.textContent = message || tipText;
         if (!message || message === guidance) {
             const tip = document.createElement('span');
             tip.className = 'mb-guide';
@@ -460,6 +484,12 @@ function createBlockPreview(onSelection, instance, saveText) {
         if (!btn || btn.disabled || btn.closest('#mb-code, .mb-code-switch')) return;
         if (editor.active || btn.closest('.mb-edit-actions')) return;
         const { a, part } = btn.dataset;
+        if (a === 'replace') return;
+        if (ev.detail === 2 && saveImage && part === 'art' && !compare) {
+            selected = 'art';
+            change();
+            return chooseImage();
+        }
         if (a === 'edit') return edit(selected);
         if (ev.detail === 2 && saveText && limits[part] && !compare) return edit(part);
         if (btn.dataset.device) {
@@ -516,7 +546,7 @@ function createBlockPreview(onSelection, instance, saveText) {
     resize.observe(live);
     resize.observe(original);
     const colors = { red: '#ba3024', green: '#116647', blue: '#194f9e', black: '#191919', orange: '#b1420a' };
-    function show(version, settings, viewport) {
+    function show(version, settings, viewport, image) {
         if (!Number.isSafeInteger(version) || version < 1 || (!root.hidden && version <= history.at(-1).n))
             return false;
         if (root.hidden) device = root.parentElement.clientWidth < 510 ? 390 : 1280;
@@ -534,13 +564,21 @@ function createBlockPreview(onSelection, instance, saveText) {
                 state[key] = settings[key] === true;
             for (const key of ['accent', 'color'])
                 if (Object.hasOwn(colors, settings[key])) state[key] = colors[settings[key]];
+            if (image) images.set(version, image);
+            if (settings.image && !images.has(settings.image)) return false;
             history.push(state);
             if (editor.active) return true;
         }
         idx = history.length - 1;
         compare = false;
         root.hidden = false;
-        change(version === 1 ? guidance : 'Versie ' + version + ' ontvangen via de chat.');
+        change(
+            version === 1
+                ? guidance
+                : image
+                  ? 'Afbeelding vervangen in versie ' + version + '.'
+                  : 'Versie ' + version + ' ontvangen via de chat.',
+        );
         return true;
     }
     return show;

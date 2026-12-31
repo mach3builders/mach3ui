@@ -546,7 +546,7 @@
     font-variant-numeric: tabular-nums;
     color: var(--quiet);
 }
-#mb-preview [data-a='edit'] {
+#mb-preview :is([data-a='edit'], [data-a='replace']) {
     margin-right: auto;
 }
 #mb-preview .mb-site .mb-editing {
@@ -570,6 +570,12 @@
     outline-color: var(--danger);
 }
 @container mb (max-width: 440px) {
+    #mb-preview [data-a='replace'] > .mb-icon {
+        display: none;
+    }
+    #mb-preview .mb-action:has([data-a='replace']:not([hidden])) [data-a='approve'] {
+        margin-left: auto;
+    }
     #mb-preview [data-a='edit'] > span:last-child,
     #mb-preview .mb-select[aria-pressed='true'] > span:first-child {
         display: none;
