@@ -239,7 +239,7 @@ async function testViewport(page) {
 }
 
 async function testEditing(page) {
-    const field = page.getByRole('textbox');
+    const field = page.locator('[contenteditable][role=textbox]');
     const title = page.locator('#mb-current .mb-headline');
     const edit = page.getByRole('button', { name: 'Bewerken', exact: true });
     const save = page.getByRole('button', { name: 'Opslaan', exact: true });

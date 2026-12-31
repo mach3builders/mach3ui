@@ -208,11 +208,11 @@
     letter-spacing: -0.052em;
     text-wrap: balance;
 }
-#mb-preview .mb-headline span,
-#mb-preview .mb-headline em {
+#mb-preview .mb-headline > span,
+#mb-preview .mb-headline > em {
     color: var(--title-color, var(--text));
 }
-#mb-preview .mb-headline em {
+#mb-preview .mb-headline > em {
     display: block;
     font:
         italic 1em/1.05 Georgia,
@@ -471,7 +471,7 @@
 #mb-preview :is(button, .mb-editing).mb-cta .lucide {
     color: inherit;
 }
-#mb-preview .mb-headline span::after {
+#mb-preview .mb-headline > span::after {
     content: ' ';
 }
 @container mb (max-width:500px) {
@@ -582,5 +582,76 @@
     }
     #mb-preview [data-a='edit'] {
         padding-inline: 8px;
+    }
+}
+
+#mb-preview:not([data-editing]) .mb-format,
+#mb-preview[data-editing] .mb-toolbar {
+    display: none;
+}
+#mb-preview .mb-format {
+    flex: none;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding: 10px 14px;
+    border-block: 1px solid var(--line);
+}
+#mb-preview .mb-format [data-m3-button] {
+    position: relative;
+    height: 32px;
+    min-height: 32px;
+    padding: 0 8px;
+}
+#mb-preview .mb-format [data-square] {
+    width: 32px;
+}
+#mb-preview .mb-format input {
+    cursor: pointer;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+}
+#mb-preview .mb-format label:focus-within {
+    outline: 2px solid var(--brand);
+}
+#mb-preview .mb-site .mb-headline[data-formatted] {
+    color: var(--title-color);
+}
+#mb-preview .mb-site .mb-headline[data-formatted] > em,
+#mb-preview .mb-site .mb-editing.mb-headline > em {
+    display: inline;
+    font: inherit;
+    font-style: italic;
+    color: inherit;
+}
+#mb-preview .mb-site .mb-headline:is([data-formatted],.mb-editing) > span::after {
+    content: none;
+}
+#mb-preview .mb-site [data-part] strong {
+    font-weight: bold;
+}
+
+#mb-preview .mb-format select[data-format] {
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    cursor: pointer;
+}
+@container mb (max-width: 535px) {
+    #mb-preview[data-editing] .mb-format {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        padding-inline: 10px;
+    }
+    #mb-preview .mb-format [data-format='family'] {
+        grid-column: span 3;
+    }
+    #mb-preview .mb-format [data-format='size'] {
+        grid-column: span 2;
+    }
+    #mb-preview .mb-format select[data-format] {
+        min-width: 0;
+        padding-inline: 4px;
     }
 }

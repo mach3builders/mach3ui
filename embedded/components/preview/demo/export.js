@@ -1,19 +1,23 @@
 // The demo has no Engine block. Export only the selected design, without editor controls.
 function japanSource(state, designVars, canvas) {
     const escape = (text) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-    const heading = [escape(state.title)];
-    if (state.end) heading.push(`<em>${escape(state.end)}</em>`);
+    const inline = (part, value = state[part]) =>
+        previewInlineHtml(value, state.settings?.[part + '_marks'] ?? []);
+    const heading = state.settings?.title_marks
+        ? [inline('title', [state.title, state.end].filter(Boolean).join(' '))]
+        : [escape(state.title)];
+    if (state.end && !state.settings?.title_marks) heading.push(`<em>${escape(state.end)}</em>`);
     const image = canvas.toDataURL('image/webp', 0.82);
     const html = `<section class="japan">
   <div class="japan__hero">
     <div class="japan__content">
-      <p class="japan__label">${escape(state.label)}</p>
+      <p class="japan__label">${inline('label')}</p>
       <h2 class="japan__title">
         ${heading.join('\n        ')}
       </h2>
-      <p class="japan__intro">${escape(state.copy)}</p>
+      <p class="japan__intro">${inline('copy')}</p>
       <button type="button" class="japan__cta">
-        ${escape(state.cta)}
+        ${inline('cta')}
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M5 12h14M12 5l7 7-7 7" />
         </svg>
@@ -86,7 +90,7 @@ function japanSource(state, designVars, canvas) {
         text-wrap: balance;
 
         em {
-            display: block;
+            display: ${state.settings?.title_marks ? 'inline' : 'block'};
             line-height: 1.05;
         }
     }

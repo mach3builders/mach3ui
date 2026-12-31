@@ -1,4 +1,4 @@
-function createBlockPreview(onSelection, instance, saveText, saveImage) {
+function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey) {
     const root = document.getElementById('mb-preview'),
         $ = (s) => root.querySelector(s),
         all = (s) => Array.from(root.querySelectorAll(s)),
@@ -308,7 +308,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage) {
         },
     );
     let editingVersion;
-    function edit(part) {
+    function edit(part, recovery) {
         if (!saveText || !limits[part] || compare || editor.active) return;
         selected = part;
         const base = current();
@@ -318,7 +318,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage) {
             parts[part],
             textOf(base)[part],
             limits[part],
-            async (value) => {
+            async (value, marks) => {
                 if (editingVersion !== history.at(-1).n)
                     throw new Error(
                         'De preview is gewijzigd. Kopieer je tekst en annuleer om de nieuwe versie te bekijken.',
@@ -326,14 +326,23 @@ function createBlockPreview(onSelection, instance, saveText, saveImage) {
                 const result = await saveText({
                     part,
                     value,
+                    marks,
                     device,
                     version: base.n,
                     latest: editingVersion,
                 });
                 // The poll may have received this revision before the write returned.
                 if (result.version > history.at(-1).n)
-                    show(result.version, { ...base.settings, [part]: value }, device);
+                    show(
+                        result.version,
+                        { ...base.settings, [part]: value, ...(marks ? { [part + '_marks']: marks } : {}) },
+                        device,
+                    );
             },
+            base.settings?.[part + '_marks'],
+            draftKey?.(),
+            { part, version: base.n, latest: editingVersion },
+            recovery,
         );
     }
     live.addEventListener('keydown', (event) => {
@@ -372,15 +381,25 @@ function createBlockPreview(onSelection, instance, saveText, saveImage) {
         el.classList.toggle('round', s.round);
         const vars = designVars(s, device);
         for (let [k, v] of Object.entries(vars)) el.style.setProperty('--' + k, v);
-        for (let [q, val] of [
-            ['.mb-kicker span', s.label],
-            ['.mb-headline span', s.title],
-            ['.mb-headline em', s.end],
-            ['.mb-copy', s.copy],
-            ['.mb-cta span', s.cta],
-        ])
-            el.querySelector(q).textContent = val;
-        el.querySelector('.mb-headline em').hidden = !s.end;
+        const title = el.querySelector('.mb-headline');
+        const marks = s.settings?.title_marks;
+        title.toggleAttribute('data-formatted', !!marks);
+        if (marks) previewInline(title, textOf(s).title, marks);
+        else {
+            const first = document.createElement('span'),
+                last = document.createElement('em');
+            first.textContent = s.title;
+            last.textContent = s.end;
+            last.hidden = !s.end;
+            title.replaceChildren(first, last);
+        }
+        for (const [key, q] of [
+            ['copy', '.mb-copy'],
+            ['cta', '.mb-cta > span'],
+            ['label', '.mb-kicker > span'],
+        ]) {
+            previewInline(el.querySelector(q), s[key], s.settings?.[key + '_marks'] ?? []);
+        }
         const canvas = el.querySelector('canvas');
         const image = images.get(s.settings?.image);
         const style = image ? 'image-' + s.settings.image : String(s.night);
@@ -581,5 +600,31 @@ function createBlockPreview(onSelection, instance, saveText, saveImage) {
         );
         return true;
     }
+    // Wait until the host has replayed all revisions before offering a pending edit.
+    show.restoreDraft = () => {
+        if (editor.active || !draftKey) return;
+        let pending;
+        try {
+            pending = JSON.parse(sessionStorage.getItem(draftKey()));
+        } catch {
+            return;
+        }
+        if (
+            !pending ||
+            !Object.hasOwn(limits, pending.part) ||
+            typeof pending.text !== 'string' ||
+            !Array.isArray(pending.marks) ||
+            !history[pending.version - 1] ||
+            !Number.isInteger(pending.latest)
+        )
+            return;
+        if (pending.latest !== history.at(-1).n) {
+            hint.textContent = 'Er is een nieuwere versie. Je lokale tekst is niet toegepast.';
+            return;
+        }
+        go(pending.version - 1);
+        edit(pending.part, pending);
+        hint.textContent = 'Niet-opgeslagen tekst hersteld. Controleer je wijziging.';
+    };
     return show;
 }
