@@ -52,6 +52,12 @@
     </div>
     <div class="mb-line mb-action">
       <button type="button" data-m3-button data-m3-toggle class="link mb-select" data-a="selection" aria-label="Selectie wissen"><span class="mb-icon">{{mouse-pointer-2}}</span><span id="mb-selected">Klik op een element</span><span class="mb-icon mb-clear">{{x}}</span></button>
+      <button type="button" data-m3-button class="link" data-a="edit" aria-label="Bewerken" title="Bewerken" hidden><span class="mb-icon">{{square-pen}}</span><span>Bewerken</span></button>
+      <div class="mb-line mb-edit-actions">
+        <span id="mb-count"></span>
+        <button type="button" data-m3-button class="link" data-a="cancel-edit">Annuleren</button>
+        <button type="button" data-m3-button class="primary" data-a="save-edit">Opslaan</button>
+      </div>
       <button type="button" data-m3-button class="primary" data-a="approve">Goedkeuren</button>
     </div>
   </div>

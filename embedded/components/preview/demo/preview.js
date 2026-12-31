@@ -1,4 +1,4 @@
-function createBlockPreview(onSelection, instance) {
+function createBlockPreview(onSelection, instance, saveText) {
     const root = document.getElementById('mb-preview'),
         $ = (s) => root.querySelector(s),
         all = (s) => Array.from(root.querySelectorAll(s)),
@@ -247,12 +247,16 @@ function createBlockPreview(onSelection, instance) {
         }
         el.getContext('2d').drawImage(canvases[key], 0, 0);
     }
+    function titleParts(text) {
+        const suffix = 'eigen tempo.';
+        return text.endsWith(' ' + suffix)
+            ? { title: text.slice(0, -suffix.length - 1), end: suffix }
+            : { title: text, end: '' };
+    }
+    const japanText = defaultJapanText();
     const initial = {
-        title: 'Japan, op je',
-        end: 'eigen tempo.',
-        label: 'Rondreis  ·  16 dagen',
-        copy: 'Van de straten van Tokio tot de stille tuinen van Kyoto. Ontdek Japan op jouw manier.',
-        cta: 'Bekijk de reis',
+        ...japanText,
+        ...titleParts(japanText.title),
         size: 1,
         body: 1,
         button: 1,
@@ -283,6 +287,50 @@ function createBlockPreview(onSelection, instance) {
         split = 50;
     const current = () => history[idx];
 
+    function textOf({ title, end, label, copy, cta }) {
+        return { title: end ? title + ' ' + end : title, label, copy, cta };
+    }
+    const limits = { title: 80, label: 48, copy: 320, cta: 40 };
+    const editor = bindPreviewEditor(root, (saved) => {
+        if (saved || history.at(-1).n > editingVersion) idx = history.length - 1;
+        change(saved ? 'Tekst opgeslagen als versie ' + current().n + '.' : '');
+    });
+    let editingVersion;
+    function edit(part) {
+        if (!saveText || !limits[part] || compare || editor.active) return;
+        selected = part;
+        const base = current();
+        editingVersion = history.at(-1).n;
+        editor.start(
+            $('#mb-current [data-part="' + part + '"]'),
+            parts[part],
+            textOf(base)[part],
+            limits[part],
+            async (value) => {
+                if (editingVersion !== history.at(-1).n)
+                    throw new Error(
+                        'De preview is gewijzigd. Kopieer je tekst en annuleer om de nieuwe versie te bekijken.',
+                    );
+                const result = await saveText({
+                    part,
+                    value,
+                    device,
+                    version: base.n,
+                    latest: editingVersion,
+                });
+                // The poll may have received this revision before the write returned.
+                if (result.version > history.at(-1).n)
+                    show(result.version, { ...base.settings, [part]: value }, device);
+            },
+        );
+    }
+    live.addEventListener('keydown', (event) => {
+        if (event.key === 'F2' && !editor.active) {
+            event.preventDefault();
+            edit(event.target.dataset.part);
+        }
+    });
+
     function designVars(s, device) {
         const mobile = device === 390,
             tablet = device === 768;
@@ -301,7 +349,9 @@ function createBlockPreview(onSelection, instance) {
             'art-radius': s.round ? '32px' : '0px',
         };
     }
-    const viewer = bindPreviewCode(root, () => japanSource(current(), designVars, live.querySelector('canvas')));
+    const viewer = bindPreviewCode(root, () =>
+        japanSource(current(), designVars, live.querySelector('canvas')),
+    );
 
     function paint(el, s) {
         el.style.width = device + 'px';
@@ -366,13 +416,16 @@ function createBlockPreview(onSelection, instance) {
             : parts[selected] || 'Klik op een element';
         act('selection').setAttribute('aria-pressed', !!selected || compare);
         act('selection').disabled = !selected && !compare;
+        act('edit').hidden = !saveText || !limits[selected] || compare;
         act('approve').textContent = approved === s.n ? 'Goedgekeurd' : 'Goedkeuren';
         act('approve').disabled = approved === s.n || compare;
         viewer.refresh(s.n);
         size();
     }
     $('#mb-instance').textContent = 'Kaart ' + instance;
-    const guidance = 'Selecteer een onderdeel en beschrijf je wijziging in de chat.';
+    const guidance = saveText
+        ? 'Klik om te selecteren of dubbelklik om tekst te bewerken.'
+        : 'Selecteer een onderdeel en beschrijf je wijziging in de chat.';
     function change(message, notify = true) {
         render();
         hint.textContent = message || (selected ? 'Beschrijf de wijziging in de chat.' : '');
@@ -388,8 +441,9 @@ function createBlockPreview(onSelection, instance) {
                 device,
                 version: current().n,
                 latest: history.at(-1).n,
-                settings: current().settings || {},
+                text: textOf(current()),
             }).catch(() => {
+                if (editor.active) return;
                 hint.textContent =
                     'Noem het element ook in je chatbericht. De chat heeft de selectie niet bevestigd.';
             });
@@ -404,7 +458,10 @@ function createBlockPreview(onSelection, instance) {
     root.addEventListener('click', (ev) => {
         const btn = ev.target.closest('button');
         if (!btn || btn.disabled || btn.closest('#mb-code, .mb-code-switch')) return;
+        if (editor.active || btn.closest('.mb-edit-actions')) return;
         const { a, part } = btn.dataset;
+        if (a === 'edit') return edit(selected);
+        if (ev.detail === 2 && saveText && limits[part] && !compare) return edit(part);
         if (btn.dataset.device) {
             device = +btn.dataset.device;
             zoom = 1;
@@ -459,7 +516,7 @@ function createBlockPreview(onSelection, instance) {
     resize.observe(live);
     resize.observe(original);
     const colors = { red: '#ba3024', green: '#116647', blue: '#194f9e', black: '#191919', orange: '#b1420a' };
-    return function show(version, settings, viewport) {
+    function show(version, settings, viewport) {
         if (!Number.isSafeInteger(version) || version < 1 || (!root.hidden && version <= history.at(-1).n))
             return false;
         if (root.hidden) device = root.parentElement.clientWidth < 510 ? 390 : 1280;
@@ -467,8 +524,9 @@ function createBlockPreview(onSelection, instance) {
         const state = { ...initial, n: version, settings };
         if (version > 1) {
             for (const key of ['title', 'copy', 'cta', 'label'])
-                if (typeof settings[key] === 'string') state[key] = settings[key].slice(0, 320);
-            if (settings.title) state.end = '';
+                if (typeof settings[key] === 'string')
+                    state[key] = Array.from(settings[key]).slice(0, 320).join('');
+            if (settings.title) Object.assign(state, titleParts(state.title));
             for (const key of ['size', 'body', 'button'])
                 if (Number.isInteger(settings[key]))
                     state[key] = Math.max(70, Math.min(145, settings[key])) / 100;
@@ -477,16 +535,13 @@ function createBlockPreview(onSelection, instance) {
             for (const key of ['accent', 'color'])
                 if (Object.hasOwn(colors, settings[key])) state[key] = colors[settings[key]];
             history.push(state);
+            if (editor.active) return true;
         }
         idx = history.length - 1;
         compare = false;
         root.hidden = false;
-        change(
-            version === 1
-                ? guidance
-                : 'Versie ' + version + ' ontvangen via de chat.',
-            false,
-        );
+        change(version === 1 ? guidance : 'Versie ' + version + ' ontvangen via de chat.');
         return true;
-    };
+    }
+    return show;
 }

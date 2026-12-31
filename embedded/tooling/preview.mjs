@@ -56,7 +56,7 @@ export async function testPreview(browser, dir) {
         use Mach3Builders\Embedded\Ui;
         echo '<!doctype html><style>'.Ui::previewStyles().'</style><body data-mach3-ui>'.Ui::previewDemo()
             .'<button type="button" id="reference" data-m3-button>+</button>'
-            .'<script>'.Ui::previewModule().'window.show = createBlockPreview(async()=>{}, "test"); show(1, {});</script>';
+            .'<script>'.Ui::previewModule().'window.show = createBlockPreview(async()=>{}, "test", async ({latest})=>({version:latest+1})); show(1, {});</script>';
     `,
         ],
         { cwd: dir, encoding: 'utf8' },
@@ -111,6 +111,8 @@ export async function testPreview(browser, dir) {
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
             await page.setContent(html);
             await testSource(page);
+            await page.setContent(html);
+            await testEditing(page);
             await page.setContent(html);
             await testViewport(page);
             await page.close();
@@ -231,4 +233,62 @@ async function testViewport(page) {
     assert.deepEqual(await footer.boundingBox(), before);
     assert.ok(before.y + before.height <= 360);
     assert.equal(await page.evaluate(() => window.scrollY), 0);
+}
+
+async function testEditing(page) {
+    const field = page.getByRole('textbox');
+    const title = page.locator('#mb-current .mb-headline');
+    const edit = page.getByRole('button', { name: 'Bewerken', exact: true });
+    const save = page.getByRole('button', { name: 'Opslaan', exact: true });
+    await page.evaluate(() => window.show(2, { accent: 'green' }));
+    await title.dblclick();
+    assert.equal(await field.textContent(), 'Japan, op je eigen tempo.');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await field.fill('Duitsland, op je eigen tempo.');
+    await field.press('Enter');
+    assert.equal(await title.locator('em').innerText(), 'eigen tempo.');
+    assert.equal(await title.locator('span').innerText(), 'Duitsland, op je');
+    assert.equal(await title.evaluate((el) => getComputedStyle(el.firstChild).color), 'rgb(17, 102, 71)');
+    await page.locator('[data-a=undo]').click();
+    assert.match(await title.innerText(), /Japan/);
+    await page.locator('[data-a=redo]').click();
+    await title.press('F2');
+    await field.fill('   ');
+    assert.ok(await save.isDisabled());
+    await field.fill('a'.repeat(81));
+    assert.ok(await save.isDisabled());
+    await field.press('Escape');
+    assert.match(await title.innerText(), /Duitsland/);
+    for (const [part, value] of [
+        ['cta', 'Ga mee'],
+        ['copy', '<b>Een reis</b>'],
+        ['label', '12 dagen'],
+    ]) {
+        const button = page.locator('#mb-current [data-part="' + part + '"]');
+        await button.click();
+        await edit.click();
+        await field.fill(value);
+        await save.click();
+        assert.equal((await button.textContent()).trim(), value);
+        assert.equal(await button.locator('b').count(), 0);
+    }
+    await page.locator('.mb-code-switch').click();
+    const code = await page.locator('#mb-source code').textContent();
+    for (const snippet of [
+        'Duitsland, op je',
+        '<em>eigen tempo.</em>',
+        'Ga mee',
+        '12 dagen',
+        '&lt;b&gt;Een reis&lt;/b&gt;',
+    ])
+        assert.ok(code.includes(snippet));
+    await page.locator('.mb-back').click();
+    await title.dblclick();
+    await field.fill('Mijn concept');
+    await page.evaluate(() => window.show(7, { title: 'Via de chat' }));
+    await save.click();
+    assert.equal(await field.textContent(), 'Mijn concept');
+    assert.match(await page.locator('#mb-feedback').innerText(), /gewijzigd/);
+    await page.locator('[data-a=cancel-edit]').click();
+    assert.equal((await title.innerText()).trim(), 'Via de chat');
 }

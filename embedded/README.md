@@ -132,3 +132,11 @@ the selected source remains available for manual copying.
 Set `data-fill` on `#mb-preview` in a viewport with a fixed height. The preview
 and source viewer scroll independently of their controls. Remove the attribute
 for a content-sized inline card and resume host auto-sizing.
+
+Pass a third callback to `createBlockPreview` to enable plain-text editing.
+A single click selects for chat. Double-click, press F2, or select **Bewerken**
+to edit the title, label, paragraph or button. Enter or **Opslaan** commits one
+version. Escape or **Annuleren** discards the draft. The callback receives
+`{ part, value, device, version, latest }` and returns the confirmed version.
+The host must guard the write against stale versions. Incoming changes never
+replace an open draft. Selection context includes the complete visible copy.

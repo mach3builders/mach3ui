@@ -132,9 +132,22 @@ final class Ui
             .self::read('components/preview/code/viewer.css');
     }
 
+    /** Default copy shared by the demo and its MCP tool results. */
+    public static function previewText(): array
+    {
+        return [
+            'title' => 'Japan, op je eigen tempo.',
+            'label' => 'Rondreis  ·  16 dagen',
+            'copy' => 'Van de straten van Tokio tot de stille tuinen van Kyoto. Ontdek Japan op jouw manier.',
+            'cta' => 'Bekijk de reis',
+        ];
+    }
+
     public static function previewModule(): string
     {
-        return self::read('components/preview/code/viewer.js')
+        return 'function defaultJapanText() { return '.json_encode(self::previewText(), JSON_THROW_ON_ERROR | JSON_HEX_TAG).'; }'
+            .self::read('components/preview/code/viewer.js')
+            .self::read('components/preview/demo/editor.js')
             .self::read('components/preview/demo/export.js')
             .self::read('components/preview/demo/preview.js');
     }

@@ -149,7 +149,7 @@
     min-width: 0;
 }
 /* The editor uses Embedded buttons. Only the editable artwork resets native controls. */
-#mb-preview .mb-site button[data-part] {
+#mb-preview .mb-site :is(button, .mb-editing)[data-part] {
     appearance: none;
     cursor: pointer;
     display: inline-flex;
@@ -185,7 +185,7 @@
 #mb-preview .mb-site button[data-part][aria-pressed='true']:after {
     border: 3px solid #3285fe;
 }
-#mb-preview .mb-site button.mb-kicker {
+#mb-preview .mb-site :is(button, .mb-editing).mb-kicker {
     font:
         600 16px/1.4 -apple-system,
         BlinkMacSystemFont,
@@ -199,7 +199,7 @@
     height: auto;
     color: var(--sun);
 }
-#mb-preview .mb-site button.mb-headline {
+#mb-preview .mb-site :is(button, .mb-editing).mb-headline {
     display: block;
     font:
         normal var(--heading, 91px)/1.01 Georgia,
@@ -219,7 +219,7 @@
         'Times New Roman',
         serif;
 }
-#mb-preview .mb-site button.mb-copy {
+#mb-preview .mb-site :is(button, .mb-editing).mb-copy {
     display: block;
     max-width: min(100%, 465px);
     font:
@@ -229,7 +229,7 @@
     color: var(--muted-text);
     letter-spacing: -0.018em;
 }
-#mb-preview .mb-site button.mb-cta {
+#mb-preview .mb-site :is(button, .mb-editing).mb-cta {
     padding: 19px 27px;
     background: var(--cta);
     color: var(--cta-text);
@@ -244,7 +244,7 @@
     height: 1.24em;
     flex: none;
 }
-#mb-preview .mb-site button.mb-art {
+#mb-preview .mb-site :is(button, .mb-editing).mb-art {
     overflow: hidden;
     min-height: 100%;
     border-radius: var(--art-radius, 0);
@@ -252,7 +252,7 @@
     width: 100%;
     align-self: stretch;
 }
-#mb-preview .mb-site button.mb-art:is(:hover, [aria-pressed='true']):after {
+#mb-preview .mb-site :is(button, .mb-editing).mb-art:is(:hover, [aria-pressed='true']):after {
     inset: 1px;
     border-radius: inherit;
 }
@@ -288,7 +288,7 @@
         padding: 44px 26px 44px 36px;
         gap: var(--gap, 20px);
     }
-    #mb-preview .mb-site button.mb-kicker {
+    #mb-preview .mb-site :is(button, .mb-editing).mb-kicker {
         font-size: 12px;
         letter-spacing: 2px;
         gap: 10px;
@@ -296,7 +296,7 @@
     #mb-preview .mb-site .mb-kicker svg {
         width: 27px;
     }
-    #mb-preview .mb-site button.mb-cta {
+    #mb-preview .mb-site :is(button, .mb-editing).mb-cta {
         padding: 14px 20px;
         gap: 15px;
     }
@@ -313,7 +313,7 @@
         padding: 30px 26px;
         gap: var(--gap, 16px);
     }
-    #mb-preview .mb-site button.mb-art {
+    #mb-preview .mb-site :is(button, .mb-editing).mb-art {
         order: 0;
         min-height: 0;
         height: 254px;
@@ -332,7 +332,7 @@
     #mb-preview .mb-site:not(.artfirst) button.mb-art {
         order: 2;
     }
-    #mb-preview .mb-site button.mb-cta {
+    #mb-preview .mb-site :is(button, .mb-editing).mb-cta {
         margin-top: 2px;
     }
 }
@@ -468,7 +468,7 @@
     outline: 2px solid #3285fe;
     outline-offset: -3px;
 }
-#mb-preview button.mb-cta .lucide {
+#mb-preview :is(button, .mb-editing).mb-cta .lucide {
     color: inherit;
 }
 #mb-preview .mb-headline span::after {
@@ -529,4 +529,52 @@
 }
 #mb-preview[hidden] {
     display: none !important;
+}
+
+#mb-preview:not([data-editing]) .mb-edit-actions,
+#mb-preview[data-editing] .mb-action > :not(.mb-edit-actions) {
+    display: none;
+}
+#mb-preview .mb-edit-actions {
+    width: 100%;
+    gap: 8px;
+    justify-content: flex-end;
+}
+#mb-count {
+    margin-right: auto;
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    color: var(--quiet);
+}
+#mb-preview [data-a='edit'] {
+    margin-right: auto;
+}
+#mb-preview .mb-site .mb-editing {
+    outline: 3px solid #3285fe;
+    outline-offset: 3px;
+}
+#mb-preview .mb-editing [role='textbox'],
+#mb-preview .mb-editing[role='textbox'] {
+    cursor: text;
+    user-select: text;
+    min-width: 1ch;
+    min-height: 1em;
+    outline: none;
+    overflow-wrap: anywhere;
+}
+#mb-preview .mb-editing.mb-headline {
+    color: var(--title-color);
+}
+#mb-preview .mb-editing:has([aria-invalid='true']),
+#mb-preview .mb-editing[aria-invalid='true'] {
+    outline-color: var(--danger);
+}
+@container mb (max-width: 440px) {
+    #mb-preview [data-a='edit'] > span:last-child,
+    #mb-preview .mb-select[aria-pressed='true'] > span:first-child {
+        display: none;
+    }
+    #mb-preview [data-a='edit'] {
+        padding-inline: 8px;
+    }
 }
