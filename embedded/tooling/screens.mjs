@@ -79,9 +79,24 @@ async function exercise(page, screens, theme, width, report) {
             checkGap('.content > .choices', '.content > .row', 20, 24);
             checkGap('.content > .field-group', '.content > .row', 24, 28);
             checkGap('input[inputmode="search"]', '.choices > :not([hidden])', 16, 20);
-            checkGap('.content > .row', 'footer:not(:empty)', 24, 28);
+            checkGap('.content > .row', 'footer:not(:empty)', 24, 24);
+            checkGap('.content > .choices:last-child', 'footer:not(:empty)', 20, 20); // 4px focus padding
+            for (const card of document.querySelectorAll('button.choice-card:not([hidden])')) {
+                const label = card.querySelector('[data-label]');
+                const center = label.getBoundingClientRect().top + parseFloat(css(label).lineHeight) / 2;
+                for (const icon of card.querySelectorAll('svg.lucide')) {
+                    const box = icon.getBoundingClientRect();
+                    if (box.height && Math.abs(box.top + box.height / 2 - center) > 0.5)
+                        issues.push('choice icon off first line');
+                }
+            }
+            const back = bounds('.history li > button.link span');
+            if (back?.width && Math.abs(back.left - bounds('.past [data-answer]').left) > 0.5)
+                issues.push('history return alignment');
             const cancel = bounds('footer .cancel .lucide'),
                 content = bounds('main > .content');
+            const edit = bounds('.review .pair button.link span');
+            if (edit?.width && Math.abs(edit.right - content.right) > 0.5) issues.push('review action alignment');
             if (cancel?.width && Math.abs(cancel.left - content.left) > 1)
                 issues.push('footer alignment ' + (cancel.left - content.left));
             const extra = bounds('footer .cancel + button');
@@ -183,6 +198,13 @@ async function exercise(page, screens, theme, width, report) {
     await snap('confirmed');
     await $('#go-home').click();
     assert.equal(await $('#home').isVisible(), true);
+    await demo('catalog');
+    await snap('catalog');
+    const list = await $('.choices').boundingBox();
+    const fifth = await $('.choice-card').nth(4).boundingBox();
+    assert.equal(fifth.y + fifth.height + 4, list.y + list.height, 'Five complete rows with focus space');
+    await $('input[inputmode=search]').fill('Blok 10');
+    assert.equal(await $('.choice-card:visible').count(), 1);
     await demo('fields');
     await snap('fields');
     assert.equal(

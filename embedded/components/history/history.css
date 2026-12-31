@@ -60,3 +60,12 @@
         overflow: hidden;
     }
 }
+
+/* The return action shares the icon and text columns of previous answers. */
+body[data-mach3-ui] .history li > button.link:not(.answers) {
+    width: 100%;
+    padding: 8px 12px;
+    gap: 12px;
+    justify-content: flex-start;
+    text-align: start;
+}

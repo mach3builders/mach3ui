@@ -88,12 +88,18 @@ export function compositions(n, apply, base) {
                 !['flex', 'flex-1', 'justify-start'].includes(c),
         ),
     );
+    // Match the first line of the label for both icons and the five-row scroll limit.
+    use('button.choice-card', n.value[0].filter((c) => c.includes('text-sm')));
     use('button.choice-card [data-label]', n.value[0]);
     use(
         ':is(.row, .review, .field-group)',
         n.text[0].filter((c) => c.includes('text-sm')),
     );
-    use('footer::before', n.separator[0], 'content:"";position:absolute;inset:0 auto auto 0;');
+    // Resolve dark mode on the footer before targeting its pseudo-element.
+    const separator = n.separator[0].map((c) =>
+        c.startsWith('dark:') ? 'dark:before:' + c.slice(5) : 'before:' + c,
+    );
+    use('footer', ['before:absolute', 'before:top-0', 'before:start-0', ...separator]);
     return rules;
 }
 

@@ -4,6 +4,7 @@ const examples = {
     choice: 'Website kiezen',
     radio: 'Enkele keuze',
     check: 'Meerdere keuzes',
+    catalog: 'Blok kiezen',
     fields: 'Invoervelden',
     review: 'Samenvatting',
     confirmed: 'Bevestiging',
@@ -116,7 +117,16 @@ function show(name, index, historyLength) {
         body.append(actions);
         return;
     }
-    if (name === 'fields') {
+    if (name === 'catalog') {
+        const group = choiceCards({
+            label: 'Blokken',
+            options: Array.from({ length: 10 }, (_, i) => [String(i), 'Blok ' + (i + 1)]),
+            searchLabel: 'Zoeken',
+            emptyLabel: 'Geen resultaten',
+            onSelect: () => show('choice'),
+        });
+        body.append(component('heading', 'Welk blok wil je aanpassen?'), group.fragment);
+    } else if (name === 'fields') {
         const form = component('form');
         const input = field({ label: 'Naam', placeholder: 'Projectnaam' });
         const error = component('error', 'Vul een naam in.');

@@ -9,6 +9,11 @@
         gap: 4px;
         min-width: 0;
     }
+    .content > .review .pair > button.link:not(.answers) {
+        min-width: 44px;
+        padding-inline: 8px 0;
+        justify-content: flex-end;
+    }
     .pair button {
         flex: none;
         color: var(--accent-content);

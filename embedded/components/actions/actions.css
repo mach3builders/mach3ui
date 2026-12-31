@@ -6,7 +6,7 @@
     }
     footer {
         border-top: 1px solid var(--line);
-        margin-top: 28px;
+        margin-top: 24px;
         padding-top: 16px;
         flex-wrap: wrap;
         gap: 8px;
@@ -14,10 +14,17 @@
     footer:empty {
         display: none;
     }
-    @media (max-width: 540px) {
-        footer {
-            margin-top: 24px;
-        }
+}
+
+/* Standalone recovery links share the text edge, including wrapped translations. */
+body[data-mach3-ui] main.panel .content > button.link:not(.answers) {
+    display: flex;
+    text-align: start;
+    justify-content: flex-start;
+    padding-inline: 8px;
+    margin-inline-start: -8px;
+    & + button.link {
+        margin-top: 8px;
     }
 }
 

@@ -1,6 +1,6 @@
 {
     "name": "mach3builders/mach3ui-embedded",
-    "version": "1.3.0-beta.5",
+    "version": "1.3.0-beta.6",
     "description": "Standalone HTML, CSS and JavaScript for embedded Mach3 interfaces",
     "type": "library",
     "license": "MIT",

@@ -8,8 +8,11 @@
         scrollbar-width: thin;
     }
     .review > small:not(:first-child) {
-        margin: 24px 0 4px;
+        margin-top: 24px;
         font-weight: 600;
+    }
+    .review > small + p {
+        margin-top: 8px;
     }
     .review > p + p {
         margin-top: 8px;
