@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { PNG } from 'pngjs';
 
 const tests = [
-    ...['primary', 'outline', 'danger', 'ghost'].flatMap((name) =>
+    ...['primary', 'outline', 'danger', 'ghost', 'squareGhost', 'filled'].flatMap((name) =>
         ['default', 'hover', 'focus', 'disabled'].map((state) => [name, state]),
     ),
     ...['input', 'textarea', 'number', 'code'].flatMap((name) =>
@@ -69,12 +69,20 @@ function render({ name, state, reference }) {
             description: ['radio', 'checkbox'].includes(name) ? 'Start met een ontwerp of je eigen idee.' : null,
             checked: state === 'checked-disabled',
         });
-    } else if (['primary', 'danger', 'outline', 'ghost'].includes(name)) {
+    } else if (['primary', 'danger', 'outline', 'ghost', 'squareGhost', 'filled'].includes(name)) {
         node = kit.button(
-            { primary: 'Opslaan', danger: 'Annuleren', outline: 'Terug', ghost: 'Annuleren' }[name],
+            {
+                primary: 'Opslaan',
+                danger: 'Annuleren',
+                outline: 'Terug',
+                ghost: 'Annuleren',
+                squareGhost: '+',
+                filled: 'Desktop',
+            }[name],
             () => {},
-            name === 'outline' ? undefined : name === 'ghost' ? 'link' : name,
+            name === 'outline' ? undefined : ['ghost', 'squareGhost'].includes(name) ? 'link' : name,
         );
+        if (name === 'squareGhost') node.setAttribute('data-square', '');
     } else if (['input', 'code', 'number', 'textarea'].includes(name)) {
         node =
             name === 'number'

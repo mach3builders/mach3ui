@@ -23,6 +23,8 @@ final class ReferenceTest extends TestCase
             'multiple' => '<flux:checkbox.group variant="cards" />',
             'icon' => '<flux:icon.check variant="micro" />',
             'spinner' => '<flux:icon.loading variant="mini" />',
+            'filled' => '<flux:button variant="filled" size="sm">Desktop</flux:button>',
+            'squareGhost' => '<flux:button variant="ghost" size="sm" square>+</flux:button>',
             'ghost' => '<flux:button variant="ghost" size="sm">Annuleren</flux:button>',
             'checkbox' => '<flux:checkbox variant="cards" indicator="start" label="Nieuwe website" description="Start met een ontwerp of je eigen idee." />',
             'checkSimple' => '<flux:checkbox variant="cards" indicator="start" label="Nieuwe website" />',

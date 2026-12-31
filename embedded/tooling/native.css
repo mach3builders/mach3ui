@@ -6,6 +6,7 @@ body[data-mach3-ui] {
     button[data-m3-button]:disabled {
         cursor: default;
     }
+    select[data-m3-button]:focus-visible,
     button[data-m3-button]:focus-visible,
     button[data-m3-button].link:focus-visible,
     :is(label[data-m3-radio], label[data-m3-checkbox]):has(> input:focus-visible) {
@@ -16,7 +17,7 @@ body[data-mach3-ui] {
         box-sizing: border-box;
         pointer-events: none;
     }
-    button[data-m3-button]:not(.link) {
+    button[data-m3-button]:not(.link, .filled) {
         max-width: 100%;
         white-space: normal;
         text-align: center;

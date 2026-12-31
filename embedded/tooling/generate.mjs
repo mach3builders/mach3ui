@@ -103,7 +103,7 @@ async function nativeCss(nodes) {
     const rules = [
         apply(button + '.primary', nodes.primary[0], base),
         apply(button + '.danger', nodes.danger[0], base),
-        apply(button + ':not(.primary, .danger, .link)', nodes.outline[0], base),
+        apply(button + ':not(.primary, .danger, .link, .filled)', nodes.outline[0], base),
     ];
     const parts = [
         '',

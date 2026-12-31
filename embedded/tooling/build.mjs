@@ -5,6 +5,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 import { generate } from './generate.mjs';
+import { testPreview } from './preview.mjs';
 import { testScreens } from './screens.mjs';
 import { compare } from './compare.mjs';
 
@@ -60,6 +61,7 @@ async function build() {
             const css = await generate(page, reference.html, dir);
             await page.close();
             run('php', ['tests/components.php'], { cwd: dir });
+            await testPreview(browser, dir);
             await testScreens(browser, dir, report);
             await compare(browser, reference, css, dir, report);
         } finally {
