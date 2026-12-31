@@ -7,6 +7,13 @@
     z-index: 2;
     flex: none;
 }
+/* The segmented device switch adds 3px above and below its 32px buttons.
+   Reserve the same row for code and text mode, even without that switch. */
+@container mb (width > 660px) {
+    #mb-preview .mb-head :is(.mb-versions, .mb-format) {
+        min-height: 38px;
+    }
+}
 #mb-preview .mb-head .mb-line {
     flex-wrap: nowrap;
 }
@@ -26,6 +33,10 @@
 }
 #mb-preview .mb-toolbar {
     gap: 12px;
+}
+/* Leave settings and delete in place when the artwork has no stack actions. */
+#mb-preview .mb-tools[data-art] :is([data-command='up'], [data-command='down'], [data-command='clone']) {
+    visibility: hidden;
 }
 #mb-preview :is(.mb-tools, .mb-versions)::before {
     content: '';
@@ -130,7 +141,7 @@
     background: var(--wash);
 }
 @container mb (660px < width <= 795px) {
-    #mb-preview:not([data-editing]) .mb-head {
+    #mb-preview .mb-head {
         padding-inline: 10px;
         gap: 6px;
     }
@@ -147,34 +158,6 @@
         margin: 0 4px;
     }
     #mb-preview .mb-head [data-square] {
-        width: 29px;
-    }
-}
-@container mb (max-width:860px) {
-    #mb-preview[data-editing] .mb-head {
-        flex-wrap: wrap;
-        gap: 8px;
-    }
-    #mb-preview .mb-format {
-        width: 100%;
-        justify-content: space-between;
-    }
-}
-@container mb (660px < width <= 860px) {
-    #mb-preview[data-editing] .mb-head {
-        flex-wrap: nowrap;
-        padding-inline: 10px;
-    }
-    #mb-preview[data-editing] .mb-brand {
-        --logo-height: 10px;
-    }
-    #mb-preview[data-editing] .mb-format {
-        width: auto;
-    }
-    #mb-preview .mb-format .mb-rule {
-        margin-inline: 2px;
-    }
-    #mb-preview .mb-format [data-square] {
         width: 29px;
     }
 }
@@ -198,24 +181,32 @@
     #mb-preview .mb-head .mb-rule {
         margin: 0 4px;
     }
-    #mb-preview .mb-format {
+    /* Share the logo row with the six text styles. Match the 32px controls
+       and the 38px device group of the normal toolbar. */
+    #mb-preview[data-editing] .mb-head {
         display: grid;
-        grid-template-columns: repeat(8, 1fr);
+        grid-template-rows: 32px 38px;
+    }
+    #mb-preview[data-editing] .mb-brand {
+        grid-area: 1 / 1;
+    }
+    #mb-preview .mb-format {
+        grid-area: 1 / 1 / -1;
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-template-columns: repeat(9, 1fr);
         justify-items: center;
-        gap: 4px 0;
+        align-self: stretch;
+        gap: normal 0;
     }
     #mb-preview .mb-format .mb-rule {
         display: none;
     }
-    #mb-preview .mb-format [data-history='undo'] {
-        grid-column: -3;
+    #mb-preview .mb-format [data-format='strong'] {
+        grid-column: 4;
     }
-    #mb-preview .mb-format:has([data-link-command][hidden]) [data-format='clear'] {
-        grid-row: 1;
-        grid-column: 7;
-    }
-    #mb-preview .mb-format:has([data-link-command][hidden]) {
-        grid-template-columns: repeat(7, 1fr);
+    #mb-preview .mb-format label:first-of-type {
+        grid-area: 2 / 3;
     }
     #mb-preview .mb-display {
         position: static;
@@ -246,9 +237,6 @@
     }
     #mb-preview :is(.mb-tools, .mb-versions)::before {
         margin-right: 3px;
-    }
-    #mb-preview .mb-head:has(.mb-toolbar[hidden]) .mb-brand {
-        --logo-height: 9px;
     }
 }
 

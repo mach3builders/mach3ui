@@ -114,7 +114,7 @@ function bindJapanInspector(root, { preview, commit, finish, draftKey }) {
     function updateActions(id, layout, enabled) {
         const index = layout.order.indexOf(id);
         const art = id === 'art';
-        for (const key of ['up', 'down', 'clone']) command(key).hidden = art;
+        tools.toggleAttribute('data-art', art);
         command('up').disabled = !enabled || index < 1;
         command('down').disabled = !enabled || index < 0 || index >= layout.order.length - 1;
         command('clone').disabled = !enabled || index < 0 || layout.order.length >= 12;

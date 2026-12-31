@@ -120,7 +120,12 @@ export async function testPreview(browser, dir) {
                     'dashed',
                 );
             }
+            const toolsBefore = await toolbarPositions(page, '.mb-display, [data-a=settings], [data-command=remove]');
             await page.locator('#mb-current .mb-art').click();
+            assert.deepEqual(
+                await toolbarPositions(page, '.mb-display, [data-a=settings], [data-command=remove]'),
+                toolsBefore,
+            );
             const tool = (name) => head.locator('[data-command="' + name + '"]');
             for (const name of ['up', 'down', 'clone']) assert.ok(await tool(name).isHidden());
             await check(page, tool('remove'), 'square');
@@ -189,6 +194,15 @@ export async function testPreview(browser, dir) {
     console.log('Preview controls OK (light/dark, mobile/desktop)');
 }
 
+function toolbarPositions(page, selector = '.mb-brand, .mb-versions button, .mb-versions .lucide') {
+    return page.locator('.mb-head').locator(selector).evaluateAll((nodes) =>
+        nodes.map((node) => {
+            const { x, y, width, height } = node.getBoundingClientRect();
+            return [x, y, width, height];
+        }),
+    );
+}
+
 async function testSource(page) {
     const toggle = page.locator('.mb-code-switch');
     const copy = page.locator('.mb-copy-code');
@@ -206,7 +220,12 @@ async function testSource(page) {
             },
         });
     });
+    const positions = await toolbarPositions(page);
+    const stage = await page.locator('#mb-stage').boundingBox();
     await toggle.click();
+    assert.deepEqual(await toolbarPositions(page), positions, 'Code moved the toolbar');
+    if (page.viewportSize().width <= 660)
+        assert.equal((await page.locator('#mb-source').boundingBox()).y, stage.y);
     await check(page, toggle, 'filled');
     await check(page, html, 'filled');
     await check(page, less, 'link');
@@ -226,6 +245,7 @@ async function testSource(page) {
     );
     await html.press('ArrowRight');
     assert.equal(await less.getAttribute('aria-selected'), 'true');
+    assert.deepEqual(await toolbarPositions(page), positions, 'LESS moved the toolbar');
     assert.match(await code.textContent(), /@container japan/);
     await copy.click();
     assert.equal(await page.evaluate(() => window.copied), await code.textContent());
@@ -260,6 +280,7 @@ async function testSource(page) {
     await toggle.click();
     await page.locator('.mb-back').click();
     assert.ok(await page.locator('#mb-stage').isVisible());
+    assert.deepEqual(await toolbarPositions(page), positions, 'Returning to preview moved the toolbar');
 }
 
 async function testViewport(page) {
@@ -277,7 +298,9 @@ async function testViewport(page) {
         assert.equal(await height(root), viewport);
         assert.equal(await height(page.locator('#mb-frame')), blockHeight);
         assert.ok(await page.evaluate(() => document.documentElement.scrollHeight === innerHeight));
+        const positions = await toolbarPositions(page);
         await page.locator('.mb-code-switch').click();
+        assert.deepEqual(await toolbarPositions(page), positions, 'Code moved the toolbar in a bounded pane');
         const source = page.locator('#mb-source');
         const pane = await height(source);
         assert.ok(viewport === 915 ? pane > 480 : pane < 320);
@@ -361,9 +384,12 @@ async function testEditing(page) {
     const field = page.locator('[contenteditable][role=textbox]');
     const title = page.locator('#mb-current .mb-headline');
     const edit = page.getByRole('button', { name: 'Bewerken', exact: true });
+    const geometry = () => toolbarPositions(page, '.mb-head, .mb-brand, .mb-brand svg');
+    const before = await geometry();
     assert.equal(await page.locator('.mb-edit-actions, .mb-inspector-actions').count(), 0);
     await page.evaluate(() => window.show(2, { accent: 'green' }));
     await title.dblclick();
+    assert.deepEqual(await geometry(), before, 'Editing the title moved the toolbar');
     assert.equal(await field.textContent(), 'Japan, op je eigen tempo.');
     await field.fill('Test');
     await page.locator('[data-history=undo]').click();
@@ -383,11 +409,20 @@ async function testEditing(page) {
     await page.locator('[data-a=redo]').click();
     await title.press('F2');
     await field.fill('   ');
-    await page.locator('#mb-current .mb-copy').click();
+    await field.press('Enter');
     assert.equal(await field.getAttribute('aria-invalid'), 'true');
     assert.ok(await field.evaluate((el) => document.activeElement === el));
     await field.fill('a'.repeat(81));
     assert.equal(await field.getAttribute('aria-invalid'), 'true');
+    const copy = page.locator('#mb-current .mb-copy');
+    const blank = () => page.locator('#mb-current .mb-content').click({ position: { x: 8, y: 8 } });
+    await copy.click();
+    assert.equal(await field.count(), 0);
+    assert.equal(await copy.getAttribute('aria-pressed'), 'true');
+    await blank();
+    assert.equal(await copy.getAttribute('aria-pressed'), 'false');
+    await title.dblclick();
+    assert.equal(await field.textContent(), 'a'.repeat(81));
     await field.press('Escape');
     assert.match(await title.innerText(), /Duitsland/);
     for (const [part, value] of [
@@ -398,9 +433,11 @@ async function testEditing(page) {
         const button = page.locator('#mb-current [data-part="' + part + '"]');
         await button.click();
         await edit.click();
+        assert.deepEqual(await geometry(), before, 'Editing ' + part + ' moved the toolbar');
         await field.fill(value);
         await field.blur();
         await field.waitFor({ state: 'hidden' });
+        assert.deepEqual(await geometry(), before, 'Leaving ' + part + ' moved the toolbar');
         assert.equal((await button.textContent()).trim(), value);
         assert.equal(await button.locator('b').count(), 0);
     }
@@ -418,9 +455,29 @@ async function testEditing(page) {
     await title.dblclick();
     await field.fill('Mijn concept');
     await page.evaluate(() => window.show(7, { title: 'Via de chat' }));
-    await field.blur();
-    assert.equal(await field.textContent(), 'Mijn concept');
+    await blank();
+    assert.equal(await field.count(), 0);
     assert.match(await page.locator('#mb-feedback').innerText(), /gewijzigd/);
-    await field.press('Escape');
     assert.equal((await title.innerText()).trim(), 'Via de chat');
+    for (let i = 0; i < 2; i++) {
+        await title.dblclick();
+        assert.equal(await field.textContent(), 'Mijn concept');
+        await field.blur();
+        assert.equal((await title.innerText()).trim(), 'Via de chat');
+    }
+    await title.dblclick();
+    await field.press('Escape');
+    await title.dblclick();
+    assert.equal(await field.textContent(), 'Via de chat');
+    await field.fill('Japan in de lente');
+    await blank();
+    assert.equal(await field.count(), 0);
+    assert.equal(await title.getAttribute('aria-pressed'), 'false');
+    assert.equal((await title.innerText()).trim(), 'Japan in de lente');
+    await title.dblclick();
+    await field.fill('Via Tab');
+    await field.press('Tab');
+    assert.ok(await copy.evaluate((el) => el === document.activeElement));
+    assert.equal(await copy.getAttribute('aria-pressed'), 'true');
+    assert.equal((await title.innerText()).trim(), 'Via Tab');
 }

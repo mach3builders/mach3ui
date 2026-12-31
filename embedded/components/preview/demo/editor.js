@@ -5,6 +5,17 @@ function bindPreviewEditor(root, onFinish) {
     let draft,
         busy = false;
 
+    // A failed autosave must not trap focus or overwrite another element's draft.
+    const unsaved = new Map();
+    function recall(part, key) {
+        if (unsaved.has(part)) return unsaved.get(part);
+        if (!key) return;
+        try {
+            const row = JSON.parse(sessionStorage.getItem(key + ':' + part));
+            if (row?.part === part && typeof row.text === 'string' && Array.isArray(row.marks)) return row;
+        } catch {}
+    }
+
     function validate() {
         const { field, limit } = draft;
         const text = field.textContent.trim();
@@ -15,24 +26,34 @@ function bindPreviewEditor(root, onFinish) {
         return text;
     }
 
-    function finish(saved) {
-        const { button, box } = draft;
-        const restoreFocus = box.contains(document.activeElement);
-        if (draft.key) {
+    function finish(saved, failure) {
+        const { button, box, field, key, revision, next, label, format } = draft;
+        const { part } = revision;
+        const restoreFocus = next === undefined && box.contains(document.activeElement);
+        if (failure) {
+            unsaved.set(part, { ...revision, text: field.textContent.trim(), marks: format.marks() });
+        } else unsaved.delete(part);
+        if (key) {
             try {
-                sessionStorage.removeItem(draft.key);
+                if (failure) sessionStorage.setItem(key + ':' + part, JSON.stringify(unsaved.get(part)));
+                else sessionStorage.removeItem(key + ':' + part);
+                sessionStorage.removeItem(key);
             } catch {}
         }
-        draft.format.close();
+        format.close();
         box.replaceWith(button);
         root.removeAttribute('data-editing');
         draft = null;
-        onFinish(saved);
+        onFinish(
+            saved,
+            next,
+            failure && failure + ' Open ‘' + label + '’ opnieuw om je concept te bewerken.',
+        );
         if (restoreFocus) button.focus({ preventScroll: true });
-        return true;
+        return !failure;
     }
 
-    async function submit() {
+    async function submit(explicit = false) {
         if (!draft || busy) return;
         const links = $('.mb-link-bar');
         if (!links.hidden) {
@@ -44,29 +65,35 @@ function bindPreviewEditor(root, onFinish) {
         }
         const value = validate();
         if (draft.field.getAttribute('aria-invalid') === 'true') {
+            if (!explicit) return finish(false, feedback.textContent);
             draft.field.focus();
             return false;
         }
         const marks = draft.format.marks();
         const changed = JSON.stringify(marks) !== JSON.stringify(draft.initial);
         if (value === draft.original && !changed) return finish(false);
+        if (draft.conflict && !explicit) return finish(false, 'De preview is gewijzigd.');
         busy = true;
         draft.field.contentEditable = 'false';
         $('.mb-format').inert = true;
         draft.field.setAttribute('aria-busy', 'true');
+        let failure;
         try {
             await draft.commit(value, draft.format.formatted || draft.custom ? marks : undefined);
         } catch (error) {
-            draft.field.contentEditable = 'plaintext-only';
-            feedback.textContent = error.message || 'Opslaan mislukt. Probeer het opnieuw.';
-            draft.field.focus();
-            return;
+            failure = error?.message || 'Opslaan niet bevestigd.';
         } finally {
             $('.mb-format').inert = false;
             draft.field.removeAttribute('aria-busy');
             busy = false;
         }
-        return finish(true);
+        if (failure && explicit && draft.next === undefined && document.hasFocus()) {
+            draft.field.contentEditable = 'plaintext-only';
+            feedback.textContent = failure;
+            draft.field.focus();
+            return false;
+        }
+        return finish(!failure, failure);
     }
 
     root.addEventListener('keydown', (event) => {
@@ -78,11 +105,20 @@ function bindPreviewEditor(root, onFinish) {
     });
     return {
         submit,
+        selectAfterEdit(part) {
+            draft.next = part;
+            // Keep the user's last click visible even while the host is responding.
+            for (const button of root.querySelectorAll('#mb-current button[data-part]'))
+                button.setAttribute('aria-pressed', button.dataset.part === part);
+        },
         get active() {
             return !!draft;
         },
         start(button, label, original, limit, commit, stored, key, revision, recovery) {
             if (draft) return;
+            recovery ??= recall(revision.part, key);
+            const conflict =
+                recovery && (recovery.latest !== revision.latest || recovery.version !== revision.version);
             const box = document.createElement('div');
             box.className = button.className + ' mb-editing';
             box.dataset.part = button.dataset.part;
@@ -109,7 +145,7 @@ function bindPreviewEditor(root, onFinish) {
                         try {
                             sessionStorage.setItem(
                                 key,
-                                JSON.stringify({ ...revision, text, marks: format.marks() }),
+                                JSON.stringify({ ...draft.revision, text, marks: format.marks() }),
                             );
                         } catch {
                             feedback.textContent =
@@ -124,6 +160,11 @@ function bindPreviewEditor(root, onFinish) {
                 box,
                 field,
                 original,
+                revision: conflict
+                    ? { part: revision.part, version: recovery.version, latest: recovery.latest }
+                    : revision,
+                conflict,
+                label,
                 limit,
                 commit,
                 format,
@@ -133,6 +174,12 @@ function bindPreviewEditor(root, onFinish) {
             };
             root.setAttribute('data-editing', '');
             validate();
+            if (recovery)
+                feedback.textContent = conflict
+                    ? 'De preview is gewijzigd. Controleer je concept. Druk op ' +
+                      (japanKind(revision.part) === 'copy' ? 'Ctrl+Enter' : 'Enter') +
+                      ' om te vervangen of Esc om te verwerpen.'
+                    : 'Niet-opgeslagen tekst hersteld. Controleer je wijziging.';
             field.focus();
             window.getSelection().selectAllChildren(field);
         },
@@ -151,13 +198,13 @@ function bindPreviewAutosave(root, editor, inspector) {
         target.closest(
             editor.active ? '.mb-editing, .mb-format, .mb-link-bar, [data-m3-color-picker]' : '#mb-inspector',
         );
-    async function leave(next) {
+    async function leave(next, explicit = false) {
         const controller = active();
         if (!controller) return;
         if (next) destination = next;
         if (pending) return;
         // A blur, click and frame focus change may all describe the same edit.
-        pending = controller.submit();
+        pending = controller.submit(explicit);
         try {
             if (await pending) destination?.();
         } finally {
@@ -188,13 +235,18 @@ function bindPreviewAutosave(root, editor, inspector) {
     document.addEventListener('pointercancel', release, true);
     root.addEventListener('focusout', (event) => {
         if (!active() || pressing || !inside(event.target)) return;
+        // Let focusin capture Tab's destination before a fast save can finish.
+        if (root.contains(event.relatedTarget)) return;
         queueMicrotask(() => {
             if (active() && !inside(document.activeElement) && !pressing) leave();
         });
     });
     // A click on a panel label can leave focus on the document itself.
     root.addEventListener('focusin', (event) => {
-        if (active() && !pressing && !inside(event.target)) leave();
+        if (!active() || pressing || inside(event.target)) return;
+        const part = event.target.closest('#mb-current button[data-part]');
+        if (editor.active && part) editor.selectAfterEdit(part.dataset.part);
+        leave();
     });
     window.addEventListener('blur', () => {
         pressing = false;
@@ -208,6 +260,12 @@ function bindPreviewAutosave(root, editor, inspector) {
             event.preventDefault();
             event.stopImmediatePropagation();
             const button = event.target.closest('button');
+            if (editor.active && event.target.closest('#mb-stage')) {
+                // Capture the logical destination before rendering replaces any text nodes.
+                editor.selectAfterEdit(button?.dataset.part ?? '');
+                destination = null;
+                if (!button || event.detail !== 2) return leave();
+            }
             const collapse = inspector.active && button?.dataset.a === 'settings';
             leave(() => {
                 if (!button || collapse || !root.contains(button) || button.disabled || button.hidden) return;
@@ -228,7 +286,7 @@ function bindPreviewAutosave(root, editor, inspector) {
         )
             return;
         event.preventDefault();
-        leave();
+        leave(null, true);
     });
     root.querySelector('#mb-inspector').addEventListener('submit', (event) => {
         event.preventDefault();

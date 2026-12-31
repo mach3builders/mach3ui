@@ -327,9 +327,10 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
             if (trigger || document.activeElement === document.body) focus.focus({ preventScroll: true });
         },
     });
-    const editor = bindPreviewEditor(root, (saved) => {
+    const editor = bindPreviewEditor(root, (saved, next, failure) => {
         if (saved || history.at(-1).n > editingVersion) idx = history.length - 1;
-        change(saved ? 'Tekst opgeslagen als versie ' + current().n + '.' : '');
+        if (next !== undefined) selected = next;
+        change(failure || (saved ? 'Tekst opgeslagen als versie ' + current().n + '.' : ''));
     });
     bindPreviewAutosave(root, editor, inspector);
     const images = new Map();
@@ -361,10 +362,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
             textOf(base)[part],
             limit(part),
             async (value, marks) => {
-                if (editingVersion !== history.at(-1).n)
-                    throw new Error(
-                        'De preview is gewijzigd. Kopieer je tekst en druk op Esc om de nieuwe versie te bekijken.',
-                    );
+                if (editingVersion !== history.at(-1).n) throw new Error('De preview is gewijzigd.');
                 const result = await saveText({
                     part,
                     value,
@@ -537,8 +535,13 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     }
     root.addEventListener('click', (ev) => {
         const btn = ev.target.closest('button');
+        if (editor.active || inspector.active || btn?.closest('#mb-inspector')) return;
+        if (!btn && !compare && selected && ev.target.closest('#mb-stage')) {
+            selected = '';
+            change();
+            return;
+        }
         if (!btn || btn.disabled || btn.closest('#mb-code, .mb-code-switch')) return;
-        if (editor.active || inspector.active || btn.closest('#mb-inspector')) return;
         const { a, part } = btn.dataset;
         if (a === 'replace' || a === 'view') return;
         if (ev.detail === 2 && saveImage && part === 'art' && !compare) {
@@ -696,7 +699,6 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         }
         go(pending.version - 1);
         edit(pending.part, pending);
-        hint.textContent = 'Niet-opgeslagen tekst hersteld. Controleer je wijziging.';
     };
     return show;
 }

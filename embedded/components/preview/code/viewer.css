@@ -119,6 +119,21 @@
     }
 }
 
+/* On mobile the language tabs take the place of the second toolbar row. */
+@container mb (max-width: 660px) {
+    #mb-code {
+        border-top: 0;
+    }
+    #mb-preview #mb-code .mb-code-tools {
+        padding: 0 10px 8px;
+    }
+}
+@container mb (max-width: 355px) {
+    #mb-preview #mb-code .mb-code-tools {
+        padding-inline: 7px;
+    }
+}
+
 #mb-preview:has(#mb-code:not([hidden])) #mb-feedback:has(.mb-guide) {
     display: none;
 }
