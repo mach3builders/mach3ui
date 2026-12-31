@@ -83,8 +83,9 @@
     [hidden] {
         display: none !important;
     }
-    .content > :is(h2, p) + button {
-        margin-top: 24px;
+    /* Keep the gap on the copy, outside the generated button's all: unset reset. */
+    .content > :is(h2, p):has(+ button) {
+        margin-bottom: 24px;
     }
     .content > .row {
         align-items: stretch;

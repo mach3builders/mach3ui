@@ -8,6 +8,7 @@ const examples = {
     review: 'Samenvatting',
     confirmed: 'Bevestiging',
     cancel: 'Annuleren',
+    cancelled: 'Geannuleerd',
 };
 const menu = document.querySelector('#demo select');
 for (const [key, label] of Object.entries(examples)) menu.add(new Option(label, key));
@@ -64,7 +65,16 @@ function show(name, index, historyLength) {
             'Intake annuleren?',
             'Je kunt deze intake daarna niet hervatten.',
             button('Terug', () => show('choice')),
-            button('Ja, annuleren', () => show('welcome'), 'danger'),
+            button('Ja, annuleren', () => show('cancelled'), 'danger'),
+        );
+        return;
+    }
+    if (name === 'cancelled') {
+        start.hidden = true;
+        body.append(
+            component('heading', 'Intake geannuleerd'),
+            component('text', 'Je website is ongewijzigd.'),
+            button('Naar startscherm', () => show('welcome'), 'primary'),
         );
         return;
     }

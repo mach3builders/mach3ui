@@ -203,6 +203,13 @@ async function exercise(page, screens, theme, width, report) {
     await $('footer button').click();
     await snap('cancel');
     await $('.danger').click();
+    await snap('cancelled');
+    const copy = await $('.content > p').boundingBox();
+    const homeAction = $('.content > button.primary');
+    const action = await homeAction.boundingBox();
+    assert.equal(action.y - (copy.y + copy.height), 24, 'Space before the standalone action');
+    assert.equal(action.x, copy.x, 'Align the action with its explanation');
+    await homeAction.click();
     assert.equal(await $('#home').isVisible(), true);
     for (const id of await page.evaluate(() => [...window.used])) seen.add(id);
     const templates = await page.locator('template').evaluateAll((nodes) => nodes.map((t) => t.id.slice(3)));
