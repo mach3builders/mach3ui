@@ -76,10 +76,9 @@ async function exercise(page, screens, theme, width, report) {
             checkGap(title, '.content > .review > :first-child', 20, 28);
             checkGap('.review .pair [data-label]', '.review .pair [data-value]', 4, 4);
             checkGap('.review .pair [data-value]', '.review .pair [data-note]', 4, 4);
-            checkGap('.content > .choices', '.content > .row', 20, 24);
-            checkGap('.content > .field-group', '.content > .row', 24, 28);
+            checkGap('.content > .field-group', 'footer:not(:empty)', 24, 24);
+            checkGap('.content > .review + p', 'footer:not(:empty)', 24, 24);
             checkGap('input[inputmode="search"]', '.choices > :not([hidden])', 16, 20);
-            checkGap('.content > .row', 'footer:not(:empty)', 24, 24);
             checkGap('.content > .choices:last-child', 'footer:not(:empty)', 20, 20); // 4px focus padding
             for (const card of document.querySelectorAll('button.choice-card:not([hidden])')) {
                 const label = card.querySelector('[data-label]');
@@ -99,13 +98,15 @@ async function exercise(page, screens, theme, width, report) {
             if (edit?.width && Math.abs(edit.right - content.right) > 0.5) issues.push('review action alignment');
             if (cancel?.width && Math.abs(cancel.left - content.left) > 1)
                 issues.push('footer alignment ' + (cancel.left - content.left));
-            const extra = bounds('footer .cancel + button');
-            if (
-                extra?.width &&
-                (Math.abs(extra.right - 8 - content.right) > 1 ||
-                    Math.abs(extra.top - bounds('footer .cancel').top) > 1)
-            )
-                issues.push('footer action alignment');
+            const primary = bounds('footer > button.primary');
+            if (primary?.width && cancel?.width) {
+                const secondary = bounds('footer .cancel');
+                const center = (rect) => rect.top + rect.height / 2;
+                if (Math.abs(primary.right - content.right) > 1 || Math.abs(center(primary) - center(secondary)) > 1)
+                    issues.push('footer action alignment');
+                if (primary.left - secondary.right < 8 || primary.top < bounds('footer').top + 16)
+                    issues.push('footer action spacing');
+            }
             if (css(document.body).colorScheme !== theme) issues.push('provider theme leak');
             if (document.documentElement.scrollWidth > innerWidth) issues.push('horizontal overflow');
             for (const el of document.querySelectorAll('body *')) {
@@ -169,7 +170,7 @@ async function exercise(page, screens, theme, width, report) {
     await $('input[type=radio]').first().focus();
     await page.keyboard.press('ArrowDown');
     assert.equal(await $('input:checked').getAttribute('value'), 'url');
-    await $('.row button').click();
+    await $('footer > button.primary').click();
     await snap('check');
     await $('.choice-card').last().click();
     assert.equal(await $('input:checked').count(), 1);
@@ -190,9 +191,9 @@ async function exercise(page, screens, theme, width, report) {
     await snap('edit');
     await $('.history .link').click();
     assert.equal(await $('.choices input[type=checkbox]').count(), 4);
-    await $('.row button').click();
+    await $('footer > button.primary').click();
     await snap('review');
-    await $('.row button').click();
+    await $('footer > button.primary').click();
     await $('summary').press('Enter');
     assert.equal(await $('details[open]').count(), 1);
     await snap('confirmed');
@@ -216,13 +217,13 @@ async function exercise(page, screens, theme, width, report) {
     assert.equal(await $('.field-group textarea').getAttribute('rows'), '4');
     await $('.field-group input').first().fill('Studio');
     assert.equal(await $('.field-group [role=alert]').isHidden(), true);
-    const submit = $('.row button');
+    const submit = $('footer > button.primary');
     const before = await submit.boundingBox();
     await submit.click();
     assert.equal(await submit.getAttribute('aria-busy'), 'true');
     assert.equal((await submit.boundingBox()).width, before.width);
     await submit.locator('svg').waitFor({ state: 'detached' });
-    await $('footer button').click();
+    await $('footer .cancel').click();
     await snap('cancel');
     await $('.danger').click();
     await snap('cancelled');

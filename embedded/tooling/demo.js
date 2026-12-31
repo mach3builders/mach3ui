@@ -79,7 +79,7 @@ function show(name, index, historyLength) {
         );
         return;
     }
-    const actions = component('actions');
+
     if (name === 'review' || name === 'confirmed') {
         const summary = component('definition-list');
         for (const item of historyItems) summary.append(definition(item.label, item.display));
@@ -104,7 +104,10 @@ function show(name, index, historyLength) {
                     'Na bevestiging kun je deze versie niet meer wijzigen. Er wordt nog niets gepubliceerd.',
                 ),
             );
-            actions.append(button('Bevestigen', () => show('confirmed'), 'primary'));
+            footer.append(
+                button('Annuleren', () => show('cancel'), 'link cancel', 'circle-x'),
+                button('Opdracht bevestigen', () => show('confirmed'), 'primary'),
+            );
         } else {
             body.append(
                 confirmedHeading('Opdracht bevestigd'),
@@ -112,11 +115,13 @@ function show(name, index, historyLength) {
                 summary,
                 disclosure('Volledige opdracht', rows),
             );
+            const actions = component('actions');
             actions.append(button('Naar startscherm', () => show('welcome'), 'primary'));
+            body.append(actions);
         }
-        body.append(actions);
         return;
     }
+    footer.append(button('Annuleren', () => show('cancel'), 'link cancel', 'circle-x'));
     if (name === 'catalog') {
         const group = choiceCards({
             label: 'Blokken',
@@ -150,8 +155,8 @@ function show(name, index, historyLength) {
             numbers.group,
         );
         body.append(component('heading', 'Projectgegevens'), form);
-        actions.append(
-            button('Test laadstatus', () => new Promise((resolve) => setTimeout(resolve, 900)), 'primary'),
+        footer.append(
+            button('Verder', () => new Promise((resolve) => setTimeout(resolve, 900)), 'primary'),
         );
     } else {
         const count = historyLength ?? views.indexOf(name);
@@ -209,10 +214,7 @@ function show(name, index, historyLength) {
             onSelect: first ? () => show('radio') : null,
         });
         body.append(group.fragment);
-        if (!first) actions.append(button('Verder', () => show(many ? 'review' : 'check'), 'primary'));
+        if (!first) footer.append(button('Verder', () => show(many ? 'review' : 'check'), 'primary'));
     }
-    if (actions.childElementCount) body.append(actions);
-    footer.append(button('Annuleren', () => show('cancel'), 'link cancel', 'circle-x'));
-    if (name === 'check') footer.append(button('Bron toevoegen', () => show('radio'), 'link', 'plus'));
 }
 show('welcome');

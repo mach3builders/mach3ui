@@ -16,6 +16,18 @@
     }
 }
 
+/* Keep the primary action on the end rail even without a cancel action. */
+body[data-mach3-ui] main.panel footer > button.primary {
+    margin-inline-start: auto;
+    @media (max-width: 359px) {
+        padding-inline: 8px;
+    }
+}
+
+body[data-mach3-ui] main.panel .content > :is(.choices, .field-group) + button.link:not(.answers) {
+    margin-top: 16px;
+}
+
 /* Standalone recovery links share the text edge, including wrapped translations. */
 body[data-mach3-ui] main.panel .content > button.link:not(.answers) {
     display: flex;
