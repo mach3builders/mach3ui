@@ -73,8 +73,13 @@ final class Ui
 
     public static function sprite(): string
     {
+        return self::symbols(self::icons());
+    }
+
+    private static function symbols(array $icons): string
+    {
         $symbols = '';
-        foreach (self::icons() as $name => $paths) {
+        foreach ($icons as $name => $paths) {
             $symbols .= '<symbol id="lucide-'.$name.'" viewBox="0 0 24 24">'.$paths.'</symbol>';
         }
 
@@ -104,6 +109,29 @@ final class Ui
     public static function loadingStatus(string $label): string
     {
         return self::render('spinner/spinner', ['{{label}}' => htmlspecialchars($label)]);
+    }
+
+    /** Load the isolated sample only when explicitly requested by a test host. */
+    public static function previewDemo(): string
+    {
+        $path = 'components/preview/demo/';
+        $icons = json_decode(self::read($path.'icons.json'), true, flags: JSON_THROW_ON_ERROR);
+        $slots = ['{{brand}}' => self::wordmark('blocks')];
+        foreach (array_keys(self::icons() + $icons) as $name) {
+            $slots['{{'.$name.'}}'] = self::render('icon/static', ['{{name}}' => $name]);
+        }
+
+        return self::symbols(self::icons() + $icons).self::render('preview/demo/preview', $slots);
+    }
+
+    public static function previewStyles(): string
+    {
+        return self::styles().self::read('components/preview/demo/preview.css');
+    }
+
+    public static function previewModule(): string
+    {
+        return self::read('components/preview/demo/preview.js');
     }
 
     public static function wordmark(string $product): string

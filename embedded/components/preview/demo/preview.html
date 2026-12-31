@@ -1,0 +1,55 @@
+<div id="mb-preview" lang="nl" hidden aria-label="Mach3Blocks ontwerppreview">
+  <div class="mb-shell">
+    <div class="mb-line mb-head">
+      <div class="mb-line mb-identity"><span class="mb-brand">{{brand}}</span><span class="mb-demo">Demo</span><small id="mb-instance"></small></div>
+      <div class="mb-line mb-versions">
+        <button data-a="undo" aria-label="Ongedaan maken" title="Ongedaan maken"><span class="mb-icon">{{undo-2}}</span></button>
+        <button data-a="redo" aria-label="Opnieuw toepassen" title="Opnieuw toepassen"><span class="mb-icon">{{redo-2}}</span></button>
+        <label class="mb-line mb-picker"><select id="mb-version" aria-label="Versie"></select><span class="mb-icon">{{chevron-down}}</span></label>
+      </div>
+    </div>
+    <div class="mb-line mb-toolbar">
+      <div class="mb-line mb-devices" role="group" aria-label="Voorbeeldformaat">
+        <button data-device="1280" aria-label="Desktop" title="Desktop · 1280 px"><span class="mb-icon">{{monitor}}</span><span>Desktop</span></button>
+        <button data-device="768" aria-label="Tablet" title="Tablet · 768 px"><span class="mb-icon">{{tablet}}</span><span>Tablet</span></button>
+        <button data-device="390" aria-label="Mobiel" title="Mobiel · 390 px"><span class="mb-icon">{{smartphone}}</span><span>Mobiel</span></button>
+      </div>
+      <span class="mb-size" id="mb-size"></span>
+      <div class="mb-line mb-zooms">
+        <button data-a="less" aria-label="Uitzoomen"><span class="mb-icon">{{minus}}</span></button>
+        <button data-a="fit" title="Passend maken" aria-label="Passend maken">100%</button>
+        <button data-a="more" aria-label="Inzoomen"><span class="mb-icon">{{plus}}</span></button>
+        <span class="mb-rule"></span>
+        <button data-a="compare" aria-label="Vergelijken met versie 1" title="Vergelijken met versie 1"><span class="mb-icon">{{columns-2}}</span><span>Vergelijken</span></button>
+      </div>
+    </div>
+    <div id="mb-stage">
+      <div id="mb-scroll">
+        <div id="mb-frame">
+          <div class="mb-site" id="mb-current" aria-label="Reisblok">
+            <section class="mb-hero">
+              <div class="mb-content">
+                <button class="mb-kicker" data-part="label"><svg viewBox="0 0 42 23" aria-hidden="true"><path fill="currentColor" d="M1 21a20 20 0 0 1 40 0Z"/><path d="M0 15H42M0 19H42" stroke="var(--sheet)" stroke-width="2"/></svg><span></span></button>
+                <button class="mb-headline" data-part="title"><span></span><em></em></button>
+                <button class="mb-copy" data-part="copy"></button>
+                <button class="mb-cta" data-part="cta"><span></span>{{arrow-right}}</button>
+              </div>
+              <button class="mb-art" data-part="art" aria-label="Illustratie van de Fuji met een rode torii aan het meer"><canvas width="1100" height="1100"></canvas></button>
+            </section>
+          </div>
+          <div id="mb-before" hidden inert></div>
+          <div id="mb-split" hidden>
+            <span>Origineel</span><span id="mb-new"></span>
+            <div class="mb-sash" aria-hidden="true"><b><span class="mb-icon">{{move-horizontal}}</span></b></div>
+            <input id="mb-range" aria-label="Aandeel origineel" type="range" min="0" max="100" value="50">
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="mb-line mb-action">
+      <button data-a="selection" class="mb-select" aria-label="Selectie wissen"><span class="mb-icon">{{mouse-pointer-2}}</span><span id="mb-selected">Klik op een element</span><span class="mb-icon mb-clear">{{x}}</span></button>
+      <button data-a="approve" class="mb-primary">Goedkeuren</button>
+    </div>
+  </div>
+  <div id="mb-feedback" role="status" aria-live="polite"></div>
+</div>

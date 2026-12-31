@@ -69,4 +69,8 @@ $workspace = Ui::workspace('blocks', 'Workspace', $unsafe, [
 ]);
 check(! str_contains($workspace, $unsafe) && ! str_contains($workspace, '{{'), 'Safe workspace');
 check(substr_count($workspace, Ui::sprite()) === 1 && substr_count($workspace, $templates) === 1, 'Single workspace assets');
+$demo = Ui::previewDemo();
+check(! str_contains($demo, '{{') && substr_count($demo, 'data-part=') === 5, 'Complete preview');
+check(str_contains(Ui::previewStyles(), '#mb-preview') && ! str_contains(Ui::styles(), '#mb-preview'), 'Isolated preview styles');
+check(! str_contains(Ui::module(), 'createBlockPreview') && str_contains(Ui::previewModule(), 'createBlockPreview'), 'Isolated preview module');
 echo "Embedded components OK\n";

@@ -1,0 +1,479 @@
+function createBlockPreview(onSelection, instance) {
+    const root = document.getElementById('mb-preview'),
+        $ = (s) => root.querySelector(s),
+        all = (s) => Array.from(root.querySelectorAll(s)),
+        act = (a) => $('[data-a="' + a + '"]');
+    const live = $('#mb-current'),
+        original = live.cloneNode(true),
+        frame = $('#mb-frame'),
+        scroll = $('#mb-scroll'),
+        hint = $('#mb-feedback');
+    original.id = 'mb-original';
+    $('#mb-before').append(original);
+    const canvases = {};
+    function printArt(el, night) {
+        const key = night ? 'dusk' : 'day';
+        if (!canvases[key]) {
+            const paper = document.createElement('canvas');
+            paper.width = paper.height = 1100;
+            const c = paper.getContext('2d');
+            c.scale(1.1, 1.1);
+            let seed = 84682;
+            const rand = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296;
+            const sky = night ? '#314858' : '#edc69c',
+                mist = night ? '#e09577' : '#f9d8a8',
+                sun = night ? '#ffdc96' : '#e64b27',
+                snow = night ? '#f8c5a3' : '#fff3d4',
+                fuji = night ? '#515971' : '#678b96',
+                shade = night ? '#273a56' : '#36566b',
+                lake = night ? '#39586b' : '#64979a',
+                ink = night ? '#111f31' : '#102f33',
+                red = night ? '#d3553e' : '#c13417';
+            function rect(x, y, w, h, t) {
+                c.fillStyle = t;
+                c.fillRect(x, y, w, h);
+            }
+            function path(t, v) {
+                c.fillStyle = t;
+                c.fill(new Path2D(v));
+            }
+            function line(t, w, v) {
+                c.strokeStyle = t;
+                c.lineWidth = w;
+                c.stroke(new Path2D(v));
+            }
+            function dot(x, y, r, t) {
+                c.beginPath();
+                c.arc(x, y, r, 0, Math.PI * 2);
+                c.fillStyle = t;
+                c.fill();
+            }
+            rect(0, 0, 1000, 1000, sky);
+            for (let n = 0; n < 120; n++) {
+                c.globalAlpha = 0.16;
+                rect(rand() * 1000, rand() * 510, rand() * 260, 0.5 + rand() * 2, mist);
+            }
+            c.globalAlpha = 1;
+            dot(666, 297, 165, sun);
+            for (let [x, y, w] of [
+                [420, 200, 195],
+                [724, 272, 264],
+                [48, 310, 385],
+                [564, 424, 436],
+                [11, 402, 216],
+                [487, 226, 137],
+            ]) {
+                c.globalAlpha = 0.8;
+                for (let n = 0; n < 8; n++)
+                    rect(
+                        x + rand() * w * 0.35,
+                        y + rand() * 16,
+                        w * (0.25 + rand() * 0.5),
+                        0.5 + rand() * 2.2,
+                        snow,
+                    );
+            }
+            c.globalAlpha = 1;
+            path(
+                fuji,
+                'M-40 612 Q200 517 327 413 L433 316 L460 319 L470 314 L489 318 L504 316 Q629 458 740 499 Q834 548 1020 589 L1020 690 L0 690Z',
+            );
+            path(
+                shade,
+                'M-20 611 Q200 517 327 413 L433 316 L465 323 L419 412 L462 383 L401 465 L470 427 L425 478 L390 487 L298 575 L294 553 L180 622Z',
+            );
+            path(
+                snow,
+                'M272 456 L328 412 L433 316 L461 319 L473 314 L490 318 L504 316 Q575 402 659 455 L588 425 L567 401 L578 427 L549 402 L537 404 L490 348 L521 411 L506 399 L489 379 L473 376 L453 423 L452 400 L420 444 L438 397 L412 411 L431 362 L379 428 L376 411 L352 426 L380 387 L336 422Z',
+            );
+            for (let j = 0; j < 90; j++) {
+                const x = 438 + rand() * 65,
+                    y = 330 + rand() * 57,
+                    d = (x - 469) * 4.3 + (rand() - 0.5) * 68;
+                c.globalAlpha = 0.36;
+                line(
+                    rand() > 0.5 ? shade : snow,
+                    rand() * 2.4,
+                    'M' +
+                        x +
+                        ' ' +
+                        y +
+                        'l' +
+                        d * 0.36 +
+                        ' ' +
+                        (rand() * 51 + 25) +
+                        'l' +
+                        d * 0.3 +
+                        ' ' +
+                        (rand() * 26 + 4),
+                );
+            }
+            c.globalAlpha = 1;
+            function ridge(y, amp, phase, t, col) {
+                let a = 'M-10 760';
+                for (let x = -10; x <= 1010; x += 3) {
+                    let h =
+                        y +
+                        Math.sin(x * 0.009 + phase) * amp +
+                        Math.sin(x * 0.026 + phase) * 10 +
+                        Math.sin(x * 0.055) * 3;
+                    a += ' L' + x + ' ' + (h - rand() * t);
+                }
+                path(col, a + ' L1010 760Z');
+            }
+            ridge(545, 34, 4, 9, night ? '#474f64' : '#4c747d');
+            ridge(591, 36, 1, 16, night ? '#263b4e' : '#30565f');
+            ridge(625, 30, -1, 22, night ? '#1e2d40' : '#1c444b');
+            rect(0, 654, 1000, 346, lake);
+            for (let n = 0; n < 1250; n++) {
+                const x = rand() * 1000,
+                    y = 654 + rand() * 360;
+                c.globalAlpha = 0.15 + rand() * 0.55;
+                rect(
+                    x,
+                    y,
+                    rand() * 63 + 2,
+                    rand() * 3 + 0.4,
+                    Math.abs(x - 634) < rand() * 97 ? mist : rand() > 0.5 ? shade : sky,
+                );
+            }
+            c.globalAlpha = 1;
+            for (let k = 0; k < 4; k++) {
+                let x = 285 + rand() * 114,
+                    y = 206 + rand() * 67;
+                line(ink, 3, 'M' + x + ' ' + y + 'q14 0 19 9 q3 -10 19 -15');
+            }
+            function torii() {
+                c.save();
+                c.translate(639, 775);
+                c.scale(0.93, 0.93);
+                for (const x of [-103, 103]) {
+                    c.save();
+                    c.translate(x, 0);
+                    c.rotate(x > 0 ? -0.067 : 0.067);
+                    rect(-13, -227, 26, 227, red);
+                    rect(-12, -226, 6, 220, '#78251c');
+                    rect(-15, -53, 30, 53, ink);
+                    rect(-18, -224, 36, 14, ink);
+                    c.restore();
+                }
+                rect(-149, -176, 298, 17, red);
+                rect(-147, -159, 294, 4, '#732b1c');
+                rect(-10, -213, 20, 39, red);
+                rect(-15, -210, 30, 33, ink);
+                rect(-10, -205, 20, 24, '#c89549');
+                path(red, 'M-174 -243Q0 -217 174 -243L158 -215Q0 -201 -158 -215Z');
+                path(ink, 'M-193 -258 Q0 -225 193 -258L177 -236Q0 -211 -177 -236Z');
+                c.restore();
+            }
+            for (let n = 0; n < 200; n++) {
+                let h = rand() * 184,
+                    x = 639 + (rand() - 0.5) * (h > 148 ? 310 : 197);
+                if (h < 140 && Math.abs(x - 639) < 65) continue;
+                c.globalAlpha = 0.22 + rand() * 0.5;
+                rect(x, 779 + h, rand() * 28, rand() * 4, rand() > 0.3 ? red : ink);
+            }
+            c.globalAlpha = 1;
+            torii();
+            function pine(x, y, h, t) {
+                rect(x - h * 0.012, y - h, h * 0.027, h, t);
+                for (let n = 0; n < 45; n++) {
+                    const q = (n + 1) / 50,
+                        w = q * h * 0.21 * (rand() * 0.5 + 0.7),
+                        r = y - h + h * q;
+                    path(
+                        t,
+                        'M' +
+                            (x - w) +
+                            ' ' +
+                            r +
+                            'l' +
+                            w +
+                            ' ' +
+                            -h * 0.12 +
+                            'l' +
+                            w +
+                            ' ' +
+                            h * 0.11 +
+                            'l' +
+                            -w * 0.8 +
+                            ' ' +
+                            -q * h * 0.04 +
+                            'Z',
+                    );
+                }
+            }
+            path(ink, 'M0 720L115 737L221 816L386 880L451 1000H0Z');
+            for (let j = 0; j < 32; j++) {
+                let x = rand() * 393;
+                pine(x, 762 + x * 0.48, (430 - x) * (0.3 + rand() * 0.61), ink);
+            }
+            for (let j = 0; j < 15; j++) {
+                let x = rand() * 150;
+                pine(1000 - x, 990 + x * 0.3, (170 - x) * (0.5 + rand()), ink);
+            }
+            path(ink, 'M0 0L42 0Q52 123 206 148L275 116L279 120L215 159L321 170Q110 184 0 99Z');
+            line(ink, 11, 'M0 45Q96 100 149 42 M17 116Q74 166 75 250 M207 163Q277 201 360 177');
+            for (let group of [
+                [46, 33, 116, 82],
+                [187, 33, 87, 46],
+                [60, 214, 106, 65],
+                [309, 132, 88, 49],
+                [374, 170, 48, 29],
+            ]) {
+                let [x, y, w, h] = group;
+                for (let j = 0; j < 290; j++) {
+                    const a = rand() * 6.28,
+                        r = Math.sqrt(rand());
+                    dot(
+                        x + Math.sin(a) * r * w,
+                        y + Math.cos(a) * h * r,
+                        rand() * 9 + 2,
+                        [red, '#e9652f', '#ad301b', '#c5421d', '#ed8444', ink][Math.floor(rand() * 6)],
+                    );
+                }
+            }
+            for (let j = 0; j < 65; j++) dot(rand() * 435, rand() * 310, rand() * 3 + 1, red);
+            const pixels = c.getImageData(0, 0, 1100, 1100),
+                arr = pixels.data;
+            for (let j = 0; j < arr.length; j += 4) {
+                let grain = (rand() - 0.5) * 24;
+                arr[j] += grain;
+                arr[j + 1] += grain;
+                arr[j + 2] += grain;
+            }
+            c.putImageData(pixels, 0, 0);
+            canvases[key] = paper;
+        }
+        el.getContext('2d').drawImage(canvases[key], 0, 0);
+    }
+    const initial = {
+        title: 'Japan, op je',
+        end: 'eigen tempo.',
+        label: 'Rondreis  ·  16 dagen',
+        copy: 'Van de straten van Tokio tot de stille tuinen van Kyoto. Ontdek Japan op jouw manier.',
+        cta: 'Bekijk de reis',
+        size: 1,
+        body: 1,
+        button: 1,
+        round: false,
+        night: false,
+        swap: false,
+        top: false,
+        dark: false,
+        air: 0,
+        color: '',
+        accent: '',
+        pill: false,
+    };
+    const parts = {
+        title: 'Titel',
+        copy: 'Beschrijving',
+        cta: 'Knop',
+        art: 'Illustratie',
+        label: 'Reisduur',
+    };
+    let history = [{ ...initial, n: 1 }],
+        idx = 0,
+        device = 1280,
+        zoom = 1,
+        selected = '',
+        compare = false,
+        approved = 0,
+        split = 50;
+    const current = () => history[idx];
+
+    function paint(el, s) {
+        const mobile = device === 390,
+            tablet = device === 768;
+        el.style.width = device + 'px';
+        el.classList.toggle('flip', s.swap);
+        el.classList.toggle('artfirst', s.top);
+        el.classList.toggle('round', s.round);
+        const vars = {
+            heading: (mobile ? 49 : tablet ? 54 : 91) * s.size + 'px',
+            copy: (mobile ? 17 : tablet ? 18 : 23) * s.body + 'px',
+            button: (mobile ? 15 : tablet ? 16 : 20) * s.button + 'px',
+            gap: Math.max(10, (mobile ? 16 : tablet ? 20 : 28) + s.air) + 'px',
+            sheet: s.dark ? '#142e32' : '#f8f3e7',
+            text: s.dark ? '#fff5dc' : '#142f30',
+            'muted-text': s.dark ? '#ccd8ce' : '#3f524f',
+            cta: s.color || (s.dark ? '#f3d9aa' : '#143c3c'),
+            'cta-text': s.color === '#fffbef' || (!s.color && s.dark) ? '#142f30' : '#fffdf4',
+            'title-color': s.accent || 'var(--text)',
+            radius: s.pill ? '50px' : '7px',
+            'art-radius': s.round ? '32px' : '0px',
+        };
+        for (let [k, v] of Object.entries(vars)) el.style.setProperty('--' + k, v);
+        for (let [q, val] of [
+            ['.mb-kicker span', s.label],
+            ['.mb-headline span', s.title],
+            ['.mb-headline em', s.end],
+            ['.mb-copy', s.copy],
+            ['.mb-cta span', s.cta],
+        ])
+            el.querySelector(q).textContent = val;
+        el.querySelector('.mb-headline em').hidden = !s.end;
+        const canvas = el.querySelector('canvas');
+        if (canvas.dataset.style !== String(s.night)) {
+            printArt(canvas, s.night);
+            canvas.dataset.style = String(s.night);
+        }
+    }
+    function size() {
+        const scale = Math.min(1, scroll.clientWidth / device) * zoom;
+        if (!scale) return;
+        frame.style.width = Math.floor(device * scale) + 'px';
+        frame.style.height =
+            Math.ceil(Math.max(live.offsetHeight, compare ? original.offsetHeight : 0) * scale) + 'px';
+        for (const el of [live, original]) el.style.transform = 'scale(' + scale + ')';
+        act('fit').textContent = Math.round(scale * 100) + '%';
+        act('less').disabled = zoom <= 0.76;
+        act('more').disabled = zoom >= 2;
+        frame.style.setProperty('--split', split + '%');
+    }
+    function render() {
+        const s = current();
+        paint(live, s);
+        if (compare) paint(original, history[0]);
+        $('#mb-version').replaceChildren(
+            ...history.map((v, i) => new Option('Versie ' + v.n, String(i), false, i === idx)),
+        );
+        act('undo').disabled = idx === 0;
+        act('redo').disabled = idx === history.length - 1;
+        act('compare').disabled = idx === 0;
+        act('compare').setAttribute('aria-pressed', compare);
+        $('#mb-split').hidden = $('#mb-before').hidden = !compare;
+        $('#mb-new').textContent = 'Versie ' + s.n;
+        $('#mb-size').textContent = device + ' px';
+        for (let b of all('[data-device]')) b.setAttribute('aria-pressed', +b.dataset.device === device);
+        for (let b of all('#mb-current [data-part]')) {
+            b.setAttribute('aria-pressed', b.dataset.part === selected);
+            b.setAttribute(
+                'aria-label',
+                parts[b.dataset.part] +
+                    ' selecteren' +
+                    (b.textContent.trim() ? ' · ' + b.textContent.trim() : ''),
+            );
+        }
+        $('#mb-selected').textContent = compare
+            ? 'Terug naar bewerken'
+            : parts[selected] || 'Klik op een element';
+        act('selection').setAttribute('aria-pressed', !!selected || compare);
+        act('selection').disabled = !selected && !compare;
+        act('approve').textContent = approved === s.n ? 'Goedgekeurd' : 'Goedkeuren';
+        act('approve').disabled = approved === s.n || compare;
+        size();
+    }
+    $('#mb-instance').textContent = 'Kaart ' + instance;
+    function change(message, notify = true) {
+        render();
+        hint.textContent = message || (selected ? 'Beschrijf de wijziging in de chat.' : '');
+        if (notify)
+            onSelection({
+                selected: selected || null,
+                device,
+                version: current().n,
+                latest: history.at(-1).n,
+                settings: current().settings || {},
+            }).catch(() => {
+                hint.textContent =
+                    'Noem het element ook in je chatbericht. De chat heeft de selectie niet bevestigd.';
+            });
+    }
+    function go(i) {
+        if (!history[i]) return;
+        idx = i;
+        compare = false;
+        selected = '';
+        change();
+    }
+    root.addEventListener('click', (ev) => {
+        const btn = ev.target.closest('button');
+        if (!btn || btn.disabled) return;
+        const { a, part } = btn.dataset;
+        if (btn.dataset.device) {
+            device = +btn.dataset.device;
+            zoom = 1;
+            scroll.scrollTop = 0;
+            change();
+            return;
+        }
+        if (part && !compare) {
+            selected = selected === part ? '' : part;
+            change();
+            return;
+        }
+        if (!a) return;
+        if (a === 'selection') {
+            selected = '';
+            compare = false;
+        }
+        if (a === 'approve') {
+            approved = current().n;
+            change(
+                'Versie ' + approved + ' is goedgekeurd in de demo. Er is niets opgeslagen of gepubliceerd.',
+                false,
+            );
+            return;
+        }
+        if (a === 'undo') {
+            go(idx - 1);
+            return;
+        }
+        if (a === 'redo') {
+            go(idx + 1);
+            return;
+        }
+        if (a === 'compare') {
+            compare = !compare;
+            selected = '';
+            split = 50;
+            $('#mb-range').value = split;
+        }
+        if (a === 'fit') zoom = 1;
+        if (a === 'less') zoom = Math.max(0.75, zoom - 0.25);
+        if (a === 'more') zoom = Math.min(2, zoom + 0.25);
+        change('', a === 'selection' || a === 'compare');
+    });
+    $('#mb-version').addEventListener('change', (e) => go(+e.target.value));
+    $('#mb-range').addEventListener('input', (e) => {
+        split = +e.target.value;
+        size();
+    });
+    const resize = new ResizeObserver(size);
+    resize.observe(scroll);
+    resize.observe(live);
+    resize.observe(original);
+    const colors = { red: '#ba3024', green: '#116647', blue: '#194f9e', black: '#191919', orange: '#b1420a' };
+    return function show(version, settings, viewport) {
+        if (!Number.isSafeInteger(version) || version < 1 || (!root.hidden && version <= history.at(-1).n))
+            return false;
+        if (root.hidden) device = root.parentElement.clientWidth < 510 ? 390 : 1280;
+        if ([390, 768, 1280].includes(viewport)) device = viewport;
+        const state = { ...initial, n: version, settings };
+        if (version > 1) {
+            for (const key of ['title', 'copy', 'cta', 'label'])
+                if (typeof settings[key] === 'string') state[key] = settings[key].slice(0, 320);
+            if (settings.title) state.end = '';
+            for (const key of ['size', 'body', 'button'])
+                if (Number.isInteger(settings[key]))
+                    state[key] = Math.max(70, Math.min(145, settings[key])) / 100;
+            for (const key of ['night', 'round', 'swap', 'top', 'dark', 'pill'])
+                state[key] = settings[key] === true;
+            for (const key of ['accent', 'color'])
+                if (Object.hasOwn(colors, settings[key])) state[key] = colors[settings[key]];
+            history.push(state);
+        }
+        idx = history.length - 1;
+        compare = false;
+        root.hidden = false;
+        change(
+            version === 1
+                ? 'Selecteer een onderdeel en beschrijf je wijziging in de chat.'
+                : 'Versie ' + version + ' ontvangen via de chat.',
+            false,
+        );
+        return true;
+    };
+}
