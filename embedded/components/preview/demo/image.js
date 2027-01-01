@@ -60,21 +60,30 @@ function bindPreviewImage(root, getTarget, save, report) {
             report(error.message || 'Upload mislukt. Probeer het opnieuw.');
         } finally {
             busy = false;
-            replace.disabled = false;
+            replace.disabled = root.hasAttribute('data-expired');
             spinner.remove();
             replace.removeAttribute('aria-busy');
         }
     }
 
-    function choose() {
-        pickerTarget = getTarget();
-        if (!busy && pickerTarget) input.click();
+    function choose(ready) {
+        if (busy || replace.disabled) return;
+        pickerTarget = ready ? ready.then((saved) => (saved ? getTarget() : null)) : getTarget();
+        if (!pickerTarget) return;
+        try {
+            if (input.showPicker) input.showPicker();
+            else input.click();
+        } catch {
+            pickerTarget = null;
+            report('Bestandskiezer geblokkeerd. Sleep of plak de afbeelding op de illustratie.');
+        }
     }
-    replace.addEventListener('click', choose);
-    input.addEventListener('change', () => {
+    replace.addEventListener('click', () => choose());
+    input.addEventListener('change', async () => {
         const file = input.files[0];
         input.value = '';
-        upload(file, pickerTarget);
+        const target = await pickerTarget;
+        if (file && target) upload(file, target);
     });
     root.addEventListener('paste', (event) => {
         const target = getTarget();

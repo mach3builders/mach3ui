@@ -1,3 +1,10 @@
+function previewDefaultMarks(part, text) {
+    const end = 'eigen tempo.';
+    if (part !== 'title' || !text.endsWith(' ' + end)) return [];
+    const size = Array.from(text).length;
+    return [[size - end.length, size, 'em', true]];
+}
+
 function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey) {
     const root = document.getElementById('mb-preview'),
         $ = (s) => root.querySelector(s),
@@ -295,10 +302,50 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     const templates = Object.fromEntries(
         all('#mb-current .mb-content [data-part]').map((b) => [b.dataset.part, b.cloneNode(true)]),
     );
+    function confirmed(state, part, value, marks) {
+        return (
+            japanValue(state, part) === value &&
+            JSON.stringify(japanMarks(state, part) ?? previewDefaultMarks(part, value)) ===
+                JSON.stringify(marks ?? previewDefaultMarks(part, value))
+        );
+    }
+
+    // Never carry a draft through an undo, a different text/format or a changed element stack.
+    function compatible(part, version, latest, target) {
+        if (version === target.n && latest === history.at(-1).n) return true;
+        const base = history[version - 1];
+        if (!base || version !== latest || target !== history.at(-1) || version > target.n) return false;
+        const fields = (row) =>
+            JSON.stringify([japanLayout(row).order, japanValue(row, part), japanMarks(row, part)]);
+        const before = fields(base);
+        return history.slice(version).every((row) => fields(row) === before);
+    }
+
+    // Render unsent text only in the working view. Exports, undo history and chat
+    // context must continue to refer to the last acknowledged server revision.
+    let pendingText = '';
+    function workingView(s) {
+        pendingText = '';
+        if (compare || !saveText) return s;
+        const key = draftKey?.();
+        let view = s;
+        for (const part of japanLayout(s).order) {
+            const row = editor.recall(part, key);
+            if (!row || !row.text || Array.from(row.text).length > limit(part)) continue;
+            if (!compatible(part, row.version, row.latest, s)) continue;
+            if (view === s) view = { ...s, settings: { ...s.settings } };
+            view.settings[part] = row.text;
+            view.settings[part + '_marks'] = row.marks;
+            if (part === 'title') Object.assign(view, titleParts(row.text));
+            pendingText ||= labelOf(part);
+        }
+        return view;
+    }
+
     const inspector = bindJapanInspector(root, {
         draftKey,
         preview(layout) {
-            japanStack(live, current(), device, layout, templates);
+            japanStack(live, workingView(current()), device, layout, templates);
             size();
         },
         async commit({ layout, alt, next, s, width, latest }) {
@@ -332,11 +379,12 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         if (next !== undefined) selected = next;
         change(failure || (saved ? 'Tekst opgeslagen als versie ' + current().n + '.' : ''));
     });
-    bindPreviewAutosave(root, editor, inspector);
+    let expired = '';
     const images = new Map();
     const chooseImage = bindPreviewImage(
         root,
         () =>
+            !expired &&
             saveImage &&
             selected === 'art' &&
             !compare &&
@@ -347,37 +395,63 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
                 : null,
         saveImage,
         (message) => {
-            hint.textContent = message;
+            hint.textContent = expired || message;
         },
     );
+    bindPreviewAutosave(root, editor, inspector, chooseImage, () => {
+        selected = '';
+        change();
+    });
     let editingVersion;
     function edit(part, recovery) {
-        if (!saveText || !limit(part) || compare || editor.active) return;
+        if (expired || !saveText || !limit(part) || compare || editor.active) return;
         selected = part;
         const base = current();
         editingVersion = history.at(-1).n;
+        recovery ??= editor.recall(part, draftKey?.());
+        if (recovery && compatible(part, recovery.version, recovery.latest, base))
+            recovery = { ...recovery, version: base.n, latest: editingVersion };
         editor.start(
             $('#mb-current [data-part="' + part + '"]'),
             labelOf(part),
             textOf(base)[part],
             limit(part),
             async (value, marks) => {
-                if (editingVersion !== history.at(-1).n) throw new Error('De preview is gewijzigd.');
-                const result = await saveText({
-                    part,
-                    value,
-                    marks,
-                    device,
-                    version: base.n,
-                    latest: editingVersion,
-                });
-                // The poll may have received this revision before the write returned.
-                if (result.version > history.at(-1).n)
-                    show(
-                        result.version,
-                        { ...base.settings, [part]: value, ...(marks ? { [part + '_marks']: marks } : {}) },
+                const commit = async () => {
+                    const latest = history.at(-1).n;
+                    const target = latest === editingVersion ? base : history.at(-1);
+                    if (!compatible(part, base.n, editingVersion, target))
+                        throw new Error('De preview is gewijzigd.');
+                    const result = await saveText({
+                        part,
+                        value,
+                        marks,
                         device,
-                    );
+                        version: target.n,
+                        latest,
+                    });
+                    // A poll can receive this revision before the write returns.
+                    if (result.version > history.at(-1).n)
+                        show(
+                            result.version,
+                            {
+                                ...target.settings,
+                                [part]: value,
+                                ...(marks ? { [part + '_marks']: marks } : {}),
+                            },
+                            device,
+                        );
+                };
+                try {
+                    await commit();
+                } catch (error) {
+                    // A poll can confirm the edit even if the write response was lost.
+                    if (history.at(-1).n > editingVersion && confirmed(history.at(-1), part, value, marks))
+                        return;
+                    // Retry a rejected version once, only after receiving the newer state.
+                    if (!error?.stale || history.at(-1).n <= editingVersion) throw error;
+                    await commit();
+                }
             },
             japanMarks(base, part),
             draftKey?.(),
@@ -447,7 +521,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     }
     function render() {
         const s = current();
-        paint(live, s);
+        paint(live, workingView(s));
         if (compare) paint(original, history[0]);
         act('undo').disabled = idx === 0;
         act('redo').disabled = idx === history.length - 1;
@@ -479,17 +553,17 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
             : selected
               ? labelOf(selected)
               : 'Klik op een element';
-        act('settings').disabled = !saveText || !selected || compare;
+        act('settings').disabled = !!expired || !saveText || !selected || compare;
         inspector.updateActions(selected, japanLayout(s), !act('settings').disabled);
         act('selection').setAttribute('aria-pressed', !!selected || compare);
         act('selection').disabled = !selected && !compare;
         act('replace').hidden = !saveImage || selected !== 'art' || compare;
         act('edit').hidden = !act('replace').hidden;
-        act('edit').disabled = !saveText || !limit(selected) || compare;
+        act('edit').disabled = !!expired || !saveText || !limit(selected) || compare;
         act('view').dataset.tip = compare ? 'Vergelijking stoppen of zoomen' : 'Zoomen en vergelijken';
         act('compare').dataset.tip = compare ? 'Vergelijking stoppen' : 'Vergelijken met versie 1';
         act('approve').textContent = approved === s.n ? 'Goedgekeurd' : 'Goedkeuren';
-        act('approve').disabled = approved === s.n || compare;
+        act('approve').disabled = !!expired || !!pendingText || approved === s.n || compare;
         viewer.refresh(s.n);
         size();
     }
@@ -500,6 +574,10 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         : 'Selecteer een onderdeel en beschrijf je wijziging in de chat.';
     function change(message, notify = true) {
         render();
+        if (expired) {
+            hint.textContent = expired;
+            return;
+        }
         const tipText =
             selected === 'art' && saveImage
                 ? 'Kies, sleep of plak een JPG, PNG of WebP (max. 10 MB). Of vraag de chat om een illustratie.'
@@ -507,7 +585,12 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
                   ? 'Beschrijf de wijziging in de chat.'
                   : '';
         hint.textContent = message || tipText;
-        if (!message || message === guidance) {
+        if (pendingText) {
+            const reminder =
+                'Concept ‘' + pendingText + '’ niet opgeslagen. Dubbelklik om opnieuw te proberen.';
+            if (!message || message === guidance) hint.textContent = reminder;
+            else if (!message.includes('concept')) hint.textContent = message + ' ' + reminder;
+        } else if (!message || message === guidance) {
             const tip = document.createElement('span');
             tip.className = 'mb-guide';
             tip.textContent = hint.textContent;
@@ -521,7 +604,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
                 latest: history.at(-1).n,
                 text: textOf(current()),
             }).catch(() => {
-                if (editor.active) return;
+                if (expired || editor.active || pendingText) return;
                 hint.textContent =
                     'Noem het element ook in je chatbericht. De chat heeft de selectie niet bevestigd.';
             });
@@ -544,7 +627,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         if (!btn || btn.disabled || btn.closest('#mb-code, .mb-code-switch')) return;
         const { a, part } = btn.dataset;
         if (a === 'replace' || a === 'view') return;
-        if (ev.detail === 2 && saveImage && part === 'art' && !compare) {
+        if (!expired && ev.detail === 2 && saveImage && part === 'art' && !compare) {
             selected = 'art';
             change();
             return chooseImage();
@@ -633,6 +716,13 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
             if (image) images.set(version, image);
             if (settings.image && !images.has(settings.image)) return false;
             history.push(state);
+            // A timed-out save can still be confirmed by the next server snapshot.
+            const key = draftKey?.();
+            for (const part of japanLayout(state).order) {
+                const row = editor.recall(part, key);
+                if (row && row.latest < version && confirmed(state, part, row.text, row.marks))
+                    editor.forget(part, key);
+            }
             if (editor.active || inspector.active) return true;
         }
         idx = history.length - 1;
@@ -694,11 +784,29 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         )
             return;
         if (pending.latest !== history.at(-1).n) {
+            const latest = history.at(-1);
+            if (confirmed(latest, pending.part, pending.text, pending.marks)) {
+                try {
+                    sessionStorage.removeItem(draftKey());
+                } catch {}
+                return;
+            }
+            if (compatible(pending.part, pending.version, pending.latest, latest))
+                return edit(pending.part, pending);
             hint.textContent = 'Er is een nieuwere versie. Je lokale tekst is niet toegepast.';
             return;
         }
         go(pending.version - 1);
         edit(pending.part, pending);
+    };
+    // A cached card can outlive its server session. Keep the design and code available.
+    show.expire = (message) => {
+        expired = message;
+        root.setAttribute('data-expired', '');
+        hint.textContent = message;
+        for (const button of all('.mb-tools button, [data-a=approve]')) button.disabled = true;
+        if (inspector.editing) inspector.expire();
+        if (editor.active) editor.expire();
     };
     return show;
 }

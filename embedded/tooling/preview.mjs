@@ -480,4 +480,14 @@ async function testEditing(page) {
     assert.ok(await copy.evaluate((el) => el === document.activeElement));
     assert.equal(await copy.getAttribute('aria-pressed'), 'true');
     assert.equal((await title.innerText()).trim(), 'Via Tab');
+    await title.dblclick();
+    await field.fill('Rotterdam, op je eigen tempo.');
+    await page.evaluate(() => window.show(10, { title: 'Via Tab', accent: 'green' }));
+    await blank();
+    await field.waitFor({ state: 'hidden' });
+    assert.equal(await title.locator('span').innerText(), 'Rotterdam, op je');
+    assert.equal(await title.locator('em').innerText(), 'eigen tempo.');
+    assert.equal(await title.evaluate((el) => getComputedStyle(el.firstChild).color), 'rgb(17, 102, 71)');
+    await page.locator('[data-a=undo]').click();
+    assert.equal((await title.innerText()).trim(), 'Via Tab');
 }

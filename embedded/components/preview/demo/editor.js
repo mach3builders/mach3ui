@@ -10,10 +10,23 @@ function bindPreviewEditor(root, onFinish) {
     function recall(part, key) {
         if (unsaved.has(part)) return unsaved.get(part);
         if (!key) return;
+        unsaved.set(part, null);
         try {
             const row = JSON.parse(sessionStorage.getItem(key + ':' + part));
-            if (row?.part === part && typeof row.text === 'string' && Array.isArray(row.marks)) return row;
+            if (row?.part === part && typeof row.text === 'string' && Array.isArray(row.marks)) {
+                unsaved.set(part, row);
+                return row;
+            }
         } catch {}
+    }
+
+    function forget(part, key) {
+        unsaved.set(part, null);
+        if (key) {
+            try {
+                sessionStorage.removeItem(key + ':' + part);
+            } catch {}
+        }
     }
 
     function validate() {
@@ -32,11 +45,10 @@ function bindPreviewEditor(root, onFinish) {
         const restoreFocus = next === undefined && box.contains(document.activeElement);
         if (failure) {
             unsaved.set(part, { ...revision, text: field.textContent.trim(), marks: format.marks() });
-        } else unsaved.delete(part);
+        } else forget(part, key);
         if (key) {
             try {
                 if (failure) sessionStorage.setItem(key + ':' + part, JSON.stringify(unsaved.get(part)));
-                else sessionStorage.removeItem(key + ':' + part);
                 sessionStorage.removeItem(key);
             } catch {}
         }
@@ -83,10 +95,11 @@ function bindPreviewEditor(root, onFinish) {
         } catch (error) {
             failure = error?.message || 'Opslaan niet bevestigd.';
         } finally {
-            $('.mb-format').inert = false;
+            $('.mb-format').inert = root.hasAttribute('data-expired');
             draft.field.removeAttribute('aria-busy');
             busy = false;
         }
+        if (failure && root.hasAttribute('data-expired')) return false;
         if (failure && explicit && draft.next === undefined && document.hasFocus()) {
             draft.field.contentEditable = 'plaintext-only';
             feedback.textContent = failure;
@@ -96,8 +109,9 @@ function bindPreviewEditor(root, onFinish) {
         return finish(!failure, failure);
     }
 
-    root.addEventListener('keydown', (event) => {
+    document.addEventListener('keydown', (event) => {
         if (!draft || busy || event.isComposing) return;
+        if (!root.contains(event.target) && !root.hasAttribute('data-expired')) return;
         if (event.key === 'Escape') {
             event.preventDefault();
             finish(false);
@@ -105,6 +119,15 @@ function bindPreviewEditor(root, onFinish) {
     });
     return {
         submit,
+        recall,
+        forget,
+        expire() {
+            draft.field.tabIndex = 0;
+            draft.field.contentEditable = 'false';
+            draft.field.setAttribute('aria-readonly', 'true');
+            $('.mb-format').inert = true;
+            feedback.textContent = 'Demo verlopen. Kopieer je tekst en druk op Esc om te sluiten.';
+        },
         selectAfterEdit(part) {
             draft.next = part;
             // Keep the user's last click visible even while the host is responding.
@@ -116,7 +139,6 @@ function bindPreviewEditor(root, onFinish) {
         },
         start(button, label, original, limit, commit, stored, key, revision, recovery) {
             if (draft) return;
-            recovery ??= recall(revision.part, key);
             const conflict =
                 recovery && (recovery.latest !== revision.latest || recovery.version !== revision.version);
             const box = document.createElement('div');
@@ -125,11 +147,7 @@ function bindPreviewEditor(root, onFinish) {
             box.style.cssText = button.style.cssText;
             box.append(...Array.from(button.childNodes, (node) => node.cloneNode(true)));
             const field = box.matches('.mb-cta, .mb-kicker') ? box.querySelector('span') : box;
-            const suffix = button.querySelector(':scope > em:not([hidden])');
-            const length = Array.from(original).length;
-            const initial =
-                stored ??
-                (suffix ? [[length - Array.from(suffix.textContent).length, length, 'em', true]] : []);
+            const initial = stored ?? previewDefaultMarks(revision.part, original);
             field.contentEditable = 'plaintext-only';
             field.setAttribute('role', 'textbox');
             field.setAttribute('aria-label', label);
@@ -187,7 +205,7 @@ function bindPreviewEditor(root, onFinish) {
 }
 
 // Treat the field, its formatting tools and their popovers as a single focus region.
-function bindPreviewAutosave(root, editor, inspector) {
+function bindPreviewAutosave(root, editor, inspector, chooseImage, clearSelection) {
     let pressing = false,
         pending,
         destination,
@@ -200,13 +218,15 @@ function bindPreviewAutosave(root, editor, inspector) {
         );
     async function leave(next, explicit = false) {
         const controller = active();
-        if (!controller) return;
+        if (!controller || root.hasAttribute('data-expired')) return false;
         if (next) destination = next;
-        if (pending) return;
+        if (pending) return pending;
         // A blur, click and frame focus change may all describe the same edit.
         pending = controller.submit(explicit);
         try {
-            if (await pending) destination?.();
+            const saved = await pending;
+            if (saved) destination?.();
+            return saved;
         } finally {
             destination = pending = null;
         }
@@ -256,7 +276,11 @@ function bindPreviewAutosave(root, editor, inspector) {
         'click',
         (event) => {
             clearTimeout(releaseTimer);
-            if (!active() || inside(event.target)) return;
+            if (!active() || inside(event.target) || event.target.id === 'mb-image-file') return;
+            if (root.hasAttribute('data-expired')) {
+                if (event.target.closest('[data-a=settings]')) inspector.dismiss();
+                return;
+            }
             event.preventDefault();
             event.stopImmediatePropagation();
             const button = event.target.closest('button');
@@ -266,6 +290,14 @@ function bindPreviewAutosave(root, editor, inspector) {
                 destination = null;
                 if (!button || event.detail !== 2) return leave();
             }
+            if (inspector.editing && button?.dataset.a === 'replace') {
+                // Open synchronously while the click still has browser activation.
+                // The selected file must wait for the settings revision.
+                destination = null;
+                return chooseImage(leave());
+            }
+            if (inspector.editing && !button && event.target.closest('#mb-stage'))
+                return leave(clearSelection);
             const collapse = inspector.active && button?.dataset.a === 'settings';
             leave(() => {
                 if (!button || collapse || !root.contains(button) || button.disabled || button.hidden) return;

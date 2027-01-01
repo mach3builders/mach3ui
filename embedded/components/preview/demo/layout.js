@@ -271,6 +271,7 @@ function bindJapanInspector(root, { preview, commit, finish, draftKey }) {
             await commit({ layout, alt, next: id, s, width, latest });
             return close(true);
         } catch (e) {
+            if (root.hasAttribute('data-expired')) return false;
             error.textContent = e.message || 'Opslaan mislukt.';
             form.inert = false;
             form.querySelector('label:not([hidden]) :is(input,select)')?.focus({ preventScroll: true });
@@ -280,7 +281,8 @@ function bindJapanInspector(root, { preview, commit, finish, draftKey }) {
         }
     }
     form.addEventListener('input', read);
-    root.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', (e) => {
+        if (!root.contains(e.target) && !root.hasAttribute('data-expired')) return;
         if (draft && e.key === 'Escape' && !busy) {
             e.preventDefault();
             close(false);
@@ -299,6 +301,15 @@ function bindJapanInspector(root, { preview, commit, finish, draftKey }) {
         run,
         updateActions,
         submit: save,
+        expire() {
+            for (const input of form.querySelectorAll('input')) input.readOnly = true;
+            for (const field of form.querySelectorAll('select, button')) field.disabled = true;
+            settings.disabled = false;
+            error.textContent = 'Demo verlopen. Instellingen zijn niet opgeslagen. Sluit met Esc.';
+        },
+        dismiss() {
+            if (draft && !busy) close(false);
+        },
         get editing() {
             return !!draft;
         },
