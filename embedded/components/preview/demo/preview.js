@@ -292,7 +292,22 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         compare = false,
         approved = 0,
         split = 50;
-    const current = () => history[idx];
+    const template = live.firstElementChild.cloneNode(true);
+    let blockId;
+    const page = () => history[idx];
+    const visible = (s) => !s.visible_on || s.visible_on.includes(device);
+    const scope = (row, id = blockId) => row?.blocks ? row.blocks.find((block) => block.id === id) : row;
+    const current = () => scope(page()) ?? { ...initial, n: page().n };
+    const nodeFor = (id) => id ? Array.from(live.children).find((el) => el.dataset.block === id) : live;
+    const blockKey = (id) => {
+        const key = draftKey?.();
+        return key && id ? key + ':' + id : key;
+    };
+    const activeKey = () => blockKey(blockId);
+    const names = {
+        navigation: 'Navigatie', hero: 'Intro', destinations: 'Bestemmingen',
+        trips: 'Rondreizen', reviews: 'Reisverhalen', footer: 'Footer',
+    };
 
     function textOf(s) {
         return Object.fromEntries(japanLayout(s).order.map((id) => [id, japanValue(s, id)]));
@@ -303,6 +318,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         all('#mb-current .mb-content [data-part]').map((b) => [b.dataset.part, b.cloneNode(true)]),
     );
     function confirmed(state, part, value, marks) {
+        if (!state) return false;
         return (
             japanValue(state, part) === value &&
             JSON.stringify(japanMarks(state, part) ?? previewDefaultMarks(part, value)) ===
@@ -312,22 +328,25 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
 
     // Never carry a draft through an undo, a different text/format or a changed element stack.
     function compatible(part, version, latest, target) {
+        if (!target) return false;
         if (version === target.n && latest === history.at(-1).n) return true;
-        const base = history[version - 1];
-        if (!base || version !== latest || target !== history.at(-1) || version > target.n) return false;
+        const base = scope(history[version - 1], target.id);
+        if (!base || version !== latest || target !== scope(history.at(-1), target.id) || version > target.n) return false;
         const fields = (row) =>
             JSON.stringify([japanLayout(row).order, japanValue(row, part), japanMarks(row, part)]);
         const before = fields(base);
-        return history.slice(version).every((row) => fields(row) === before);
+        return history.slice(version).every((row) => {
+            const block = scope(row, target.id);
+            return block && fields(block) === before;
+        });
     }
 
     // Render unsent text only in the working view. Exports, undo history and chat
     // context must continue to refer to the last acknowledged server revision.
     let pendingText = '';
     function workingView(s) {
-        pendingText = '';
         if (compare || !saveText) return s;
-        const key = draftKey?.();
+        const key = blockKey(s.id);
         let view = s;
         for (const part of japanLayout(s).order) {
             const row = editor.recall(part, key);
@@ -343,9 +362,9 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     }
 
     const inspector = bindJapanInspector(root, {
-        draftKey,
+        draftKey: draftKey && activeKey,
         preview(layout) {
-            japanStack(live, workingView(current()), device, layout, templates);
+            japanStack(nodeFor(blockId), workingView(current()), device, layout, templates);
             size();
         },
         async commit({ layout, alt, next, s, width, latest }) {
@@ -355,6 +374,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
                 );
             const value = JSON.stringify(layout);
             const result = await saveText({
+                blockId: s.id,
                 part: 'layout',
                 value,
                 alt,
@@ -364,7 +384,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
             });
             selected = next;
             if (result.version > history.at(-1).n)
-                show(result.version, { ...s.settings, ...result.changes }, width);
+                show(result.version, { ...s.settings, ...result.changes }, width, undefined, result.blocks);
         },
         finish(saved, failure, trigger) {
             if (saved || history.at(-1).n > editingVersion) idx = history.length - 1;
@@ -376,7 +396,10 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     });
     const editor = bindPreviewEditor(root, (saved, next, failure) => {
         if (saved || history.at(-1).n > editingVersion) idx = history.length - 1;
-        if (next !== undefined) selected = next;
+        if (next !== undefined) {
+            selected = next.part;
+            if (next.blockId) blockId = next.blockId;
+        }
         change(failure || (saved ? 'Tekst opgeslagen als versie ' + current().n + '.' : ''));
     });
     let expired = '';
@@ -391,7 +414,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
             !editor.active &&
             !inspector.active &&
             $('#mb-code').hidden
-                ? { version: current().n, latest: history.at(-1).n }
+                ? { blockId, version: current().n, latest: history.at(-1).n }
                 : null,
         saveImage,
         (message) => {
@@ -408,21 +431,22 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         selected = part;
         const base = current();
         editingVersion = history.at(-1).n;
-        recovery ??= editor.recall(part, draftKey?.());
+        recovery ??= editor.recall(part, activeKey());
         if (recovery && compatible(part, recovery.version, recovery.latest, base))
             recovery = { ...recovery, version: base.n, latest: editingVersion };
         editor.start(
-            $('#mb-current [data-part="' + part + '"]'),
+            nodeFor(blockId).querySelector('[data-part="' + part + '"]'),
             labelOf(part),
             textOf(base)[part],
             limit(part),
             async (value, marks) => {
                 const commit = async () => {
                     const latest = history.at(-1).n;
-                    const target = latest === editingVersion ? base : history.at(-1);
+                    const target = latest === editingVersion ? base : scope(history.at(-1), base.id);
                     if (!compatible(part, base.n, editingVersion, target))
                         throw new Error('De preview is gewijzigd.');
                     const result = await saveText({
+                        blockId: base.id,
                         part,
                         value,
                         marks,
@@ -440,13 +464,15 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
                                 ...(marks ? { [part + '_marks']: marks } : {}),
                             },
                             device,
+                            undefined,
+                            result.blocks,
                         );
                 };
                 try {
                     await commit();
                 } catch (error) {
                     // A poll can confirm the edit even if the write response was lost.
-                    if (history.at(-1).n > editingVersion && confirmed(history.at(-1), part, value, marks))
+                    if (history.at(-1).n > editingVersion && confirmed(scope(history.at(-1), base.id), part, value, marks))
                         return;
                     // Retry a rejected version once, only after receiving the newer state.
                     if (!error?.stale || history.at(-1).n <= editingVersion) throw error;
@@ -454,7 +480,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
                 }
             },
             japanMarks(base, part),
-            draftKey?.(),
+            activeKey(),
             { part, version: base.n, latest: editingVersion },
             recovery,
         );
@@ -462,6 +488,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     live.addEventListener('keydown', (event) => {
         if (event.key === 'F2' && !editor.active && !inspector.active) {
             event.preventDefault();
+            blockId = event.target.closest('[data-block]')?.dataset.block;
             edit(event.target.dataset.part);
         }
     });
@@ -469,10 +496,15 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     function designVars(s, device) {
         const mobile = device === 390,
             tablet = device === 768;
+        const bar = japanSection(s.type) === 'jp-bar';
+        const small = japanSection(s.type) === 'jp-places' || bar;
+        const heading = s.type === 'reviews' ? (mobile ? 32 : tablet ? 40 : 52)
+            : s.type && s.type !== 'hero' ? (mobile ? 40 : tablet ? 45 : 64)
+            : mobile ? 49 : tablet ? 54 : 91;
         return {
-            heading: (mobile ? 49 : tablet ? 54 : 91) * s.size + 'px',
-            copy: (mobile ? 17 : tablet ? 18 : 23) * s.body + 'px',
-            button: (mobile ? 15 : tablet ? 16 : 20) * s.button + 'px',
+            heading: heading * s.size + 'px',
+            copy: (bar ? (mobile ? 13 : tablet ? 14 : 17) : small ? (mobile || tablet ? 16 : 19) : mobile ? 17 : tablet ? 18 : 23) * s.body + 'px',
+            button: (bar ? (mobile ? 13 : tablet ? 14 : 16) : mobile ? 15 : tablet ? 16 : 20) * s.button + 'px',
             gap: Math.max(10, (mobile ? 16 : tablet ? 20 : 28) + s.air) + 'px',
             sheet: s.dark ? '#142e32' : '#f8f3e7',
             text: s.dark ? '#fff5dc' : '#142f30',
@@ -484,9 +516,11 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
             'art-radius': s.round ? '32px' : '0px',
         };
     }
-    const viewer = bindPreviewCode(root, () =>
-        japanSource(current(), designVars, live.querySelector('canvas')),
-    );
+    const viewer = bindPreviewCode(root, () => {
+        const block = current();
+        if (page().blocks && !block.id) return { html: '', less: '' };
+        return japanSource(block, designVars, nodeFor(block.id).querySelector('canvas'));
+    });
 
     function paint(el, s) {
         el.style.width = device + 'px';
@@ -496,6 +530,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         const vars = designVars(s, device);
         for (let [k, v] of Object.entries(vars)) el.style.setProperty('--' + k, v);
         japanStack(el, s, device, japanLayout(s), templates);
+        if (japanLayout(s).removeArt) return;
         const canvas = el.querySelector('canvas');
         const image = images.get(s.settings?.image);
         const style = image ? 'image-' + s.settings.image : String(s.night);
@@ -503,10 +538,52 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
             canvas.width = image?.naturalWidth ?? 1100;
             canvas.height = image?.naturalHeight ?? 1100;
             if (image) canvas.getContext('2d').drawImage(image, 0, 0);
+            else if (s.type === 'trips') japanAlps(canvas, s.night);
             else printArt(canvas, s.night);
             canvas.dataset.style = style;
         }
     }
+    // Reconcile by persistent ID, never by position. Keep the actual button nodes
+    // across saves so a click that caused a blur can still reach its destination.
+    function paintPage(el, row) {
+        const design = (s) => el === live ? workingView(s) : s;
+        if (!row.blocks) return paint(el, design(row));
+        el.className = 'mb-page';
+        el.setAttribute('aria-label', 'Japan · Homepage');
+        el.style.width = device + 'px';
+        const existing = new Map(Array.from(el.children, (node) => [node.dataset.block, node]));
+        const nodes = [];
+        for (const block of row.blocks.filter(visible)) {
+            let node = existing.get(block.id);
+            if (!node) {
+                node = document.createElement('div');
+                node.className = 'mb-site';
+                node.dataset.block = block.id;
+                node.dataset.type = block.type;
+                node.setAttribute('role', 'group');
+                node.setAttribute('aria-label', names[block.type]);
+                node.tabIndex = 0;
+                node.append(template.cloneNode(true));
+                const section = japanSection(block.type);
+                if (section) {
+                    node.classList.add(section);
+                    node.firstElementChild.classList.add('jp-grid');
+                    node.querySelector('.mb-content').classList.add('jp-stack');
+                }
+            }
+            node.toggleAttribute('data-selected', el === live && block.id === blockId && selected === 'block');
+            paint(node, design(block));
+            nodes.push(node);
+        }
+        if (!nodes.length) {
+            const empty = document.createElement('p');
+            empty.textContent = 'Geen zichtbare blokken. Vraag de chat om een blok toe te voegen of zichtbaar te maken.';
+            nodes.push(empty);
+        }
+        if (nodes.length !== el.children.length || nodes.some((node, i) => el.children[i] !== node))
+            el.replaceChildren(...nodes);
+    }
+
     function size() {
         const scale = Math.min(1, scroll.clientWidth / device) * zoom;
         if (!scale) return;
@@ -520,9 +597,15 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         frame.style.setProperty('--split', split + '%');
     }
     function render() {
+        if (page().blocks && (!scope(page()) || !visible(scope(page())))) {
+            blockId = page().blocks.find((block) => block.id === 'hero' && visible(block))?.id ??
+                page().blocks.find(visible)?.id;
+            selected = '';
+        }
         const s = current();
-        paint(live, workingView(s));
-        if (compare) paint(original, history[0]);
+        pendingText = '';
+        paintPage(live, page());
+        if (compare) paintPage(original, history[0]);
         act('undo').disabled = idx === 0;
         act('redo').disabled = idx === history.length - 1;
         act('compare').disabled = idx === 0;
@@ -531,18 +614,19 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         $('#mb-new').textContent = 'Versie ' + s.n;
         for (let b of all('[data-device]')) b.setAttribute('aria-pressed', +b.dataset.device === device);
         if (
-            selected &&
+            selected && selected !== 'block' &&
             (selected === 'art' ? japanLayout(s).removeArt : !japanLayout(s).order.includes(selected))
         )
             selected = '';
         for (let b of all('#mb-current [data-part]')) {
-            b.setAttribute('aria-pressed', b.dataset.part === selected);
+            const id = b.closest('[data-block]')?.dataset.block;
+            b.setAttribute('aria-pressed', id === blockId && b.dataset.part === selected);
             b.setAttribute(
                 'aria-label',
                 labelOf(b.dataset.part) +
                     ' selecteren' +
                     (b.dataset.part === 'art'
-                        ? ' · ' + japanAlt(s)
+                        ? ' · ' + japanAlt(scope(page(), id))
                         : b.textContent.trim()
                           ? ' · ' + b.textContent.trim()
                           : ''),
@@ -551,9 +635,9 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         $('#mb-selected').textContent = compare
             ? 'Terug naar bewerken'
             : selected
-              ? labelOf(selected)
+              ? [names[s.type], selected !== 'block' && labelOf(selected)].filter(Boolean).join(' · ')
               : 'Klik op een element';
-        act('settings').disabled = !!expired || !saveText || !selected || compare;
+        act('settings').disabled = !!expired || !saveText || !selected || selected === 'block' || compare;
         inspector.updateActions(selected, japanLayout(s), !act('settings').disabled);
         act('selection').setAttribute('aria-pressed', !!selected || compare);
         act('selection').disabled = !selected && !compare;
@@ -564,7 +648,7 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         act('compare').dataset.tip = compare ? 'Vergelijking stoppen' : 'Vergelijken met versie 1';
         act('approve').textContent = approved === s.n ? 'Goedgekeurd' : 'Goedkeuren';
         act('approve').disabled = !!expired || !!pendingText || approved === s.n || compare;
-        viewer.refresh(s.n);
+        viewer.refresh(s.n + ':' + blockId);
         size();
     }
     root.dataset.instance = instance;
@@ -599,10 +683,12 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         if (notify)
             onSelection({
                 selected: selected || null,
+                blockId: selected ? blockId : null,
+                blocks: page().blocks?.map(({ id, type, visible_on }) => ({ id, type, visible_on })),
                 device,
                 version: current().n,
                 latest: history.at(-1).n,
-                text: textOf(current()),
+                text: page().blocks && !blockId ? {} : textOf(current()),
             }).catch(() => {
                 if (expired || editor.active || pendingText) return;
                 hint.textContent =
@@ -616,9 +702,22 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         selected = '';
         change();
     }
+    function selectBlock(id) {
+        selected = selected === 'block' && blockId === id ? '' : 'block';
+        blockId = id;
+        change();
+    }
+    live.addEventListener('keydown', (event) => {
+        if (!compare && event.target.matches('[data-block]') && ['Enter', ' '].includes(event.key)) {
+            event.preventDefault();
+            selectBlock(event.target.dataset.block);
+        }
+    });
     root.addEventListener('click', (ev) => {
         const btn = ev.target.closest('button');
         if (editor.active || inspector.active || btn?.closest('#mb-inspector')) return;
+        const owner = ev.target.closest('#mb-current [data-block]');
+        if (!btn && owner && !compare) return selectBlock(owner.dataset.block);
         if (!btn && !compare && selected && ev.target.closest('#mb-stage')) {
             selected = '';
             change();
@@ -626,6 +725,10 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         }
         if (!btn || btn.disabled || btn.closest('#mb-code, .mb-code-switch')) return;
         const { a, part } = btn.dataset;
+        if (owner && owner.dataset.block !== blockId && !compare) {
+            selected = '';
+            blockId = owner.dataset.block;
+        }
         if (a === 'replace' || a === 'view') return;
         if (!expired && ev.detail === 2 && saveImage && part === 'art' && !compare) {
             selected = 'art';
@@ -695,13 +798,9 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
     resize.observe(live);
     resize.observe(original);
     const colors = { red: '#ba3024', green: '#116647', blue: '#194f9e', black: '#191919', orange: '#b1420a' };
-    function show(version, settings, viewport, image) {
-        if (!Number.isSafeInteger(version) || version < 1 || (!root.hidden && version <= history.at(-1).n))
-            return false;
-        if (root.hidden) device = root.parentElement.clientWidth < 510 ? 390 : 1280;
-        if ([390, 768, 1280].includes(viewport)) device = viewport;
-        const state = { ...initial, n: version, settings };
-        if (version > 1) {
+    function stateOf(version, settings, block = {}) {
+        const state = { ...initial, ...block, n: version, settings };
+        if (version > 1 || block.id) {
             for (const key of ['title', 'copy', 'cta', 'label'])
                 if (typeof settings[key] === 'string')
                     state[key] = Array.from(settings[key]).slice(0, 320).join('');
@@ -713,15 +812,29 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
                 state[key] = settings[key] === true;
             for (const key of ['accent', 'color'])
                 if (Object.hasOwn(colors, settings[key])) state[key] = colors[settings[key]];
-            if (image) images.set(version, image);
-            if (settings.image && !images.has(settings.image)) return false;
-            history.push(state);
-            // A timed-out save can still be confirmed by the next server snapshot.
-            const key = draftKey?.();
-            for (const part of japanLayout(state).order) {
-                const row = editor.recall(part, key);
-                if (row && row.latest < version && confirmed(state, part, row.text, row.marks))
-                    editor.forget(part, key);
+        }
+        return state;
+    }
+    function show(version, settings, viewport, image, blocks) {
+        if (!Number.isSafeInteger(version) || version < 1 || (!root.hidden && version <= history.at(-1).n))
+            return false;
+        if (root.hidden) device = root.parentElement.clientWidth < 510 ? 390 : 1280;
+        if ([390, 768, 1280].includes(viewport)) device = viewport;
+        if (image) images.set(version, image);
+        const row = blocks
+            ? { n: version, blocks: blocks.map((block) => stateOf(version, block.settings, block)) }
+            : stateOf(version, settings);
+        if ((row.blocks ?? [row]).some((s) => s.settings.image && !images.has(s.settings.image))) return false;
+        if (version === 1) history = [row];
+        else {
+            history.push(row);
+            for (const state of row.blocks ?? [row]) {
+                const key = blockKey(state.id);
+                for (const part of japanLayout(state).order) {
+                    const draft = editor.recall(part, key);
+                    if (draft && draft.latest < version && confirmed(state, part, draft.text, draft.marks))
+                        editor.forget(part, key);
+                }
             }
             if (editor.active || inspector.active) return true;
         }
@@ -742,12 +855,19 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         if (editor.active || inspector.active || !draftKey) return;
         let pending;
         try {
-            pending = JSON.parse(sessionStorage.getItem(draftKey()));
+            for (const block of page().blocks ?? [page()]) {
+                pending = JSON.parse(sessionStorage.getItem(blockKey(block.id)));
+                if (pending && visible(block)) {
+                    blockId = block.id;
+                    break;
+                }
+                pending = null;
+            }
         } catch {
             return;
         }
         if (pending?.inspector) {
-            const base = history[pending.version - 1];
+            const base = scope(history[pending.version - 1]);
             if (
                 !base ||
                 ![390, 768, 1280].includes(pending.width) ||
@@ -776,18 +896,18 @@ function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey
         }
         if (
             !pending ||
-            !Object.hasOwn(textOf(history[pending.version - 1] ?? initial), pending.part) ||
+            !Object.hasOwn(textOf(scope(history[pending.version - 1]) ?? initial), pending.part) ||
             typeof pending.text !== 'string' ||
             !Array.isArray(pending.marks) ||
-            !history[pending.version - 1] ||
+            !scope(history[pending.version - 1]) ||
             !Number.isInteger(pending.latest)
         )
             return;
         if (pending.latest !== history.at(-1).n) {
-            const latest = history.at(-1);
+            const latest = scope(history.at(-1));
             if (confirmed(latest, pending.part, pending.text, pending.marks)) {
                 try {
-                    sessionStorage.removeItem(draftKey());
+                    sessionStorage.removeItem(activeKey());
                 } catch {}
                 return;
             }

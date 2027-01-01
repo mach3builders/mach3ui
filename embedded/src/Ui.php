@@ -139,7 +139,9 @@ final class Ui
         return self::styles().self::read('components/preview/demo/preview.css')
             .self::read('components/preview/demo/toolbar.css')
             .self::read('components/preview/demo/inspector.css')
-            .self::read('components/preview/code/viewer.css');
+            .self::read('components/preview/code/viewer.css')
+            .self::read('components/preview/demo/page.css')
+            .str_replace(['.jp-bar', '.jp-places', '.jp-quote'], ['#mb-preview .mb-site.jp-bar', '#mb-preview .mb-site.jp-places', '#mb-preview .mb-site.jp-quote'], self::read('components/preview/demo/sections.css'));
     }
 
     /** Default copy shared by the demo and its MCP tool results. */
@@ -166,6 +168,8 @@ final class Ui
             .self::read('components/preview/code/viewer.js')
             .self::read('components/preview/demo/image.js')
             .'var japanDesign = '.json_encode(self::previewDesign(), JSON_THROW_ON_ERROR | JSON_HEX_TAG).';'
+            .'var japanSections = '.json_encode(self::read('components/preview/demo/sections.css'), JSON_THROW_ON_ERROR | JSON_HEX_TAG).';'
+            .self::read('components/preview/demo/page.js')
             .self::read('components/preview/demo/layout.js')
             .self::read('components/color-picker/color-picker.js')
             .self::read('components/preview/demo/format.js')

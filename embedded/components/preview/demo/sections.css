@@ -1,0 +1,92 @@
+/* Shared by the editor and the selected block's LESS export. */
+.jp-bar .jp-grid, .jp-places .jp-grid, .jp-quote .jp-grid {
+    min-height: 0;
+}
+.jp-bar .jp-stack {
+    display: flex;
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 20px 34px;
+    padding: 24px 72px;
+    border-bottom: 1px solid #85775938;
+}
+.jp-bar .jp-stack > .jp-field {
+    margin: 0;
+}
+.jp-bar .jp-stack > .jp-label {
+    margin-right: auto;
+}
+.jp-bar .jp-stack .jp-action {
+    padding: 14px 21px;
+}
+.jp-bar .jp-stack .jp-body {
+    max-width: 270px;
+}
+.jp-places .jp-stack {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    justify-items: start;
+    gap: 14px 56px;
+    padding: 88px 72px 100px;
+    border-top: 1px solid #85775938;
+}
+.jp-places .jp-stack > .jp-field {
+    margin: 0;
+    grid-column: 1 / -1;
+}
+.jp-places .jp-stack > .jp-title {
+    margin-bottom: 32px;
+}
+.jp-places .jp-stack > .jp-city {
+    width: 100%;
+    padding-top: 22px;
+    border-top: 1px solid #85775970;
+    grid-row: 3;
+    margin: 0;
+    font-size: 40px;
+}
+.jp-places .jp-stack > .jp-city::before {
+    display: block;
+    font: 600 14px/1.5 -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: 0.14em;
+    color: inherit;
+    margin-bottom: 24px;
+}
+.jp-places .jp-city-1::before { content: "01"; }
+.jp-places .jp-city-2::before { content: "02"; }
+.jp-places .jp-city-3::before { content: "03"; }
+.jp-places .jp-stack > .jp-detail { grid-row: 4; }
+.jp-places .jp-stack > .jp-col-1 { grid-column: 1; }
+.jp-places .jp-stack > .jp-col-2 { grid-column: 2; }
+.jp-places .jp-stack > .jp-col-3 { grid-column: 3; }
+.jp-quote .jp-stack {
+    padding: 100px 72px;
+    align-items: center;
+}
+.jp-quote .jp-stack > .jp-field {
+    max-width: 860px;
+    text-align: center;
+}
+.jp-quote .jp-stack > .jp-title {
+    font-style: italic;
+    line-height: 1.15;
+}
+@container site (max-width: 900px) {
+    .jp-bar .jp-stack { padding: 20px 36px; gap: 16px; }
+    .jp-bar .jp-stack .jp-action { padding: 12px 16px; }
+    .jp-places .jp-stack { padding: 60px 36px; column-gap: 28px; }
+    .jp-places .jp-stack > .jp-city { font-size: 32px; }
+    .jp-quote .jp-stack { padding: 64px 60px; }
+}
+@container site (max-width: 560px) {
+    .jp-bar .jp-stack { padding: 22px 26px; gap: 16px 18px; }
+    .jp-bar .jp-stack .jp-action { order: -1; gap: 7px; padding: 11px 12px; }
+    .jp-bar .jp-stack .jp-label { order: -2; }
+    .jp-places .jp-stack { display: flex; flex-direction: column; padding: 46px 26px; gap: 10px; }
+    .jp-places .jp-stack > .jp-title { margin-bottom: 0; }
+    .jp-places .jp-stack > .jp-city { margin-top: 18px; padding-top: 16px; }
+    .jp-places .jp-stack > .jp-city::before { margin-bottom: 12px; }
+    .jp-quote .jp-stack { padding: 56px 26px; }
+}

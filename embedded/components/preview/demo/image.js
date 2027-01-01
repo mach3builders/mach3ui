@@ -2,7 +2,7 @@
 function bindPreviewImage(root, getTarget, save, report) {
     const input = root.querySelector('#mb-image-file');
     const replace = root.querySelector('[data-a="replace"]');
-    const art = root.querySelector('#mb-current .mb-art');
+    const page = root.querySelector('#mb-current');
     let pickerTarget;
     let busy = false;
 
@@ -52,7 +52,7 @@ function bindPreviewImage(root, getTarget, save, report) {
         try {
             const webp = await compress(file);
             const current = getTarget();
-            if (target.version !== current?.version || target.latest !== current?.latest)
+            if (target.blockId !== current?.blockId || target.version !== current?.version || target.latest !== current?.latest)
                 throw new Error('De selectie is gewijzigd. Kies de afbeelding opnieuw.');
             const revision = await save({ ...target, webp });
             if (getTarget()?.latest < revision) report('Afbeelding opgeslagen. Preview bijwerken…');
@@ -91,11 +91,15 @@ function bindPreviewImage(root, getTarget, save, report) {
         event.preventDefault();
         upload(event.clipboardData.files[0], target);
     });
-    art.addEventListener('dragover', (event) => event.preventDefault());
-    art.addEventListener('drop', (event) => {
+    page.addEventListener('dragover', (event) => {
+        if (event.target.closest('.mb-art')) event.preventDefault();
+    });
+    page.addEventListener('drop', (event) => {
+        const art = event.target.closest('.mb-art');
+        if (!art) return;
         event.preventDefault();
-        if (!getTarget()) art.click();
-        upload(event.dataTransfer.files[0], getTarget());
+        if (art.getAttribute('aria-pressed') !== 'true') art.click();
+        if (art.getAttribute('aria-pressed') === 'true') upload(event.dataTransfer.files[0], getTarget());
     });
     return choose;
 }

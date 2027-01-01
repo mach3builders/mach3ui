@@ -77,6 +77,8 @@ function japanStack(el, s, width, layout, templates) {
         const type = japanKind(id);
         const b = nodes.get(id) ?? templates[type].cloneNode(true);
         b.dataset.part = id;
+        if (japanSection(s.type))
+            b.className = [templates[type].className, ...japanField(s, id, layout.order)].join(' ');
         const value = japanValue(s, id),
             marks = japanMarks(s, id);
         if (type === 'title') {
@@ -95,12 +97,12 @@ function japanStack(el, s, width, layout, templates) {
     });
     if (stack.length !== nodes.size || stack.some((b, i) => content.children[i] !== b))
         content.replaceChildren(...stack);
-    content.style.gap = '0px';
+    content.style.gap = ['jp-bar', 'jp-places'].includes(japanSection(s.type)) ? '' : '0px';
     for (const b of [...stack, art]) {
         const id = b.dataset.part;
         const last = stack.at(-1) === b;
         b.removeAttribute('style');
-        if (b !== art && !last) b.style.marginBottom = 'var(--gap)';
+        if (b !== art && !last && !['jp-bar', 'jp-places'].includes(japanSection(s.type))) b.style.marginBottom = 'var(--gap)';
         for (const [k, v] of Object.entries(japanStyle(id, layout.items[id] ?? {}, width, last)))
             b.style.setProperty(k, v);
     }

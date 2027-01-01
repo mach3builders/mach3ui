@@ -1,6 +1,7 @@
 // The demo has no Engine block. Export only the selected design, without editor controls.
 function japanSource(state, designVars, canvas) {
     const layout = japanLayout(state);
+    const section = japanSection(state.type);
     const escape = (value) =>
         value
             .replaceAll('&', '&amp;')
@@ -19,7 +20,7 @@ function japanSource(state, designVars, canvas) {
             const value = japanValue(state, id),
                 marks = japanMarks(state, id);
             const inline = previewInlineHtml(value, marks ?? []);
-            const name = 'japan__' + classes[type] + (layout.items[id] ? ' ' + selector(id) : '');
+            const name = 'japan__' + classes[type] + (section ? ' ' + japanField(state, id, layout.order).join(' ') : '') + (layout.items[id] ? ' ' + selector(id) : '');
             if (type === 'title') {
                 const body = marks
                     ? inline
@@ -255,5 +256,11 @@ ${content}
     @container japan (width <= 560px) {${overrides(390, 8)}
     }
 }`;
-    return { html, less };
+    if (!section) return { html, less };
+    return {
+        html: html.replace('class="japan"', 'class="japan ' + section + '"')
+            .replace('class="japan__hero"', 'class="japan__hero jp-grid"')
+            .replace('class="japan__content"', 'class="japan__content jp-stack"'),
+        less: less + '\n\n' + japanSections.replaceAll('@container site', '@container japan'),
+    };
 }

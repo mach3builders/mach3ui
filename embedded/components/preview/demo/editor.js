@@ -8,20 +8,20 @@ function bindPreviewEditor(root, onFinish) {
     // A failed autosave must not trap focus or overwrite another element's draft.
     const unsaved = new Map();
     function recall(part, key) {
-        if (unsaved.has(part)) return unsaved.get(part);
+        if (unsaved.has(key + ':' + part)) return unsaved.get(key + ':' + part);
         if (!key) return;
-        unsaved.set(part, null);
+        unsaved.set(key + ':' + part, null);
         try {
             const row = JSON.parse(sessionStorage.getItem(key + ':' + part));
             if (row?.part === part && typeof row.text === 'string' && Array.isArray(row.marks)) {
-                unsaved.set(part, row);
+                unsaved.set(key + ':' + part, row);
                 return row;
             }
         } catch {}
     }
 
     function forget(part, key) {
-        unsaved.set(part, null);
+        unsaved.set(key + ':' + part, null);
         if (key) {
             try {
                 sessionStorage.removeItem(key + ':' + part);
@@ -44,11 +44,11 @@ function bindPreviewEditor(root, onFinish) {
         const { part } = revision;
         const restoreFocus = next === undefined && box.contains(document.activeElement);
         if (failure) {
-            unsaved.set(part, { ...revision, text: field.textContent.trim(), marks: format.marks() });
+            unsaved.set(key + ':' + part, { ...revision, text: field.textContent.trim(), marks: format.marks() });
         } else forget(part, key);
         if (key) {
             try {
-                if (failure) sessionStorage.setItem(key + ':' + part, JSON.stringify(unsaved.get(part)));
+                if (failure) sessionStorage.setItem(key + ':' + part, JSON.stringify(unsaved.get(key + ':' + part)));
                 sessionStorage.removeItem(key);
             } catch {}
         }
@@ -128,11 +128,11 @@ function bindPreviewEditor(root, onFinish) {
             $('.mb-format').inert = true;
             feedback.textContent = 'Demo verlopen. Kopieer je tekst en druk op Esc om te sluiten.';
         },
-        selectAfterEdit(part) {
-            draft.next = part;
+        selectAfterEdit(target) {
+            draft.next = { part: target?.dataset.part ?? '', blockId: target?.closest('[data-block]')?.dataset.block };
             // Keep the user's last click visible even while the host is responding.
             for (const button of root.querySelectorAll('#mb-current button[data-part]'))
-                button.setAttribute('aria-pressed', button.dataset.part === part);
+                button.setAttribute('aria-pressed', button === target);
         },
         get active() {
             return !!draft;
@@ -265,7 +265,7 @@ function bindPreviewAutosave(root, editor, inspector, chooseImage, clearSelectio
     root.addEventListener('focusin', (event) => {
         if (!active() || pressing || inside(event.target)) return;
         const part = event.target.closest('#mb-current button[data-part]');
-        if (editor.active && part) editor.selectAfterEdit(part.dataset.part);
+        if (editor.active && part) editor.selectAfterEdit(part);
         leave();
     });
     window.addEventListener('blur', () => {
@@ -286,7 +286,7 @@ function bindPreviewAutosave(root, editor, inspector, chooseImage, clearSelectio
             const button = event.target.closest('button');
             if (editor.active && event.target.closest('#mb-stage')) {
                 // Capture the logical destination before rendering replaces any text nodes.
-                editor.selectAfterEdit(button?.dataset.part ?? '');
+                editor.selectAfterEdit(button);
                 destination = null;
                 if (!button || event.detail !== 2) return leave();
             }

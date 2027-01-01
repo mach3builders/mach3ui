@@ -1,0 +1,38 @@
+#mb-preview .mb-page {
+    position: absolute;
+    inset: 0 auto auto 0;
+    transform-origin: top left;
+    background: var(--canvas);
+}
+#mb-preview .mb-page > p {
+    padding: 32px;
+    text-align: center;
+}
+#mb-preview .mb-page > .mb-site {
+    position: relative;
+    isolation: isolate;
+}
+#mb-preview .mb-site[data-block]:is(:focus-visible,[data-selected])::after,
+#mb-preview .mb-site[data-block]:hover:not(:has([data-part]:hover))::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    inset: 0;
+    border: 2px dashed #3285fe;
+    z-index: 3;
+}
+#mb-preview .mb-site[data-block]:is(:focus-visible,[data-selected])::after {
+    border-style: solid;
+}
+#mb-preview .mb-site[data-block] .mb-headline {
+    color: var(--title-color);
+}
+#mb-preview .mb-page .mb-kicker span {
+    min-width: 0;
+}
+#mb-preview .mb-page .mb-kicker svg {
+    flex-shrink: 0;
+}
+#mb-preview .mb-page .mb-content > [data-part] {
+    overflow-wrap: anywhere;
+}
