@@ -55,6 +55,7 @@ function bindPreviewEditor(root, onFinish) {
         format.close();
         box.replaceWith(button);
         root.removeAttribute('data-editing');
+        $('.mb-action').inert = false;
         draft = null;
         onFinish(
             saved,
@@ -191,6 +192,7 @@ function bindPreviewEditor(root, onFinish) {
                 custom: !!stored || !!recovery,
             };
             root.setAttribute('data-editing', '');
+            $('.mb-action').inert = true;
             validate();
             if (recovery)
                 feedback.textContent = conflict

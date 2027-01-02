@@ -188,6 +188,10 @@ export async function testPreview(browser, dir) {
             await testEditing(page);
             await page.setContent(html);
             await testViewport(page);
+            await page.setContent(html);
+            await testPageFooter(page, true);
+            await page.setContent(html);
+            await testPageFooter(page, false);
             await page.close();
         }
     }
@@ -281,6 +285,35 @@ async function testSource(page) {
     await page.locator('.mb-back').click();
     assert.ok(await page.locator('#mb-stage').isVisible());
     assert.deepEqual(await toolbarPositions(page), positions, 'Returning to preview moved the toolbar');
+}
+
+async function testPageFooter(page, fill) {
+    const width = page.viewportSize().width;
+    await page.setViewportSize({ width, height: 640 });
+    await page.evaluate(({ device, fill }) => {
+        document.querySelector('#reference').remove();
+        document.querySelector('#mb-preview').toggleAttribute('data-fill', fill);
+        const blocks = ['navigation', 'hero', 'destinations', 'trips', 'reviews', 'footer'];
+        window.show(2, {}, device, null, blocks.map((type) => ({ id: type, type, settings: {} })));
+    }, { device: width < 510 ? 390 : 1280, fill });
+    const scroll = page.locator('#mb-scroll');
+    const button = page.locator('#mb-current [data-block=footer] [data-part=cta]');
+    await button.waitFor();
+    await scroll.evaluate((el) => { el.scrollTop = el.scrollHeight; });
+    const geometry = () => scroll.evaluate((el) => [el.scrollTop, el.clientHeight, el.closest('#mb-preview').offsetHeight]);
+    const before = await geometry();
+    assert.ok(before[0] > 0);
+    await button.dblclick();
+    const editor = page.getByRole('textbox', { name: 'Knop' });
+    await editor.waitFor();
+    assert.ok(await page.locator('.mb-action').evaluate((el) => el.inert));
+    assert.deepEqual(await geometry(), before, 'Opening the footer editor moved the page');
+    await editor.press('Escape');
+    assert.ok(!(await page.locator('.mb-action').evaluate((el) => el.inert)));
+    assert.deepEqual(await geometry(), before, 'Closing the footer editor moved the page');
+    await button.dblclick();
+    await editor.waitFor();
+    await editor.press('Escape');
 }
 
 async function testViewport(page) {

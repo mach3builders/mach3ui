@@ -370,9 +370,6 @@
     padding: 10px 12px;
     overflow-wrap: anywhere;
 }
-#mb-feedback:empty {
-    display: none;
-}
 @container mb (max-width:700px) {
     #mb-preview .mb-action {padding:12px}
     #mb-stage {padding:10px}
@@ -443,8 +440,13 @@
     display: none !important;
 }
 
+/* Changing the pane height clamps scrollTop at the end of a long page. */
 #mb-preview[data-editing] .mb-action {
-    display: none;
+    opacity: 0.5;
+}
+#mb-feedback:empty {
+    box-sizing: content-box;
+    min-height: 1lh;
 }
 #mb-preview .mb-site .mb-editing {
     outline: 3px solid #3285fe;
