@@ -128,21 +128,23 @@ final class Ui
 
         $slots['{{color-picker}}'] = self::colorPicker();
         $slots['{{tooltip}}'] = self::render('tooltip/tooltip', []);
+        $slots['{{sample}}'] = self::render('preview/demo/travel', $slots);
         $slots['{{project}}'] = self::render('preview/project/controls', $slots);
-        $slots['{{inspector}}'] = self::render('preview/demo/inspector', $slots);
+        $slots['{{inspector}}'] = self::render('preview/project/inspector', $slots);
         $slots['{{viewer}}'] = self::render('preview/code/viewer', $slots);
 
-        return self::symbols(self::icons() + $icons).self::render('preview/demo/preview', $slots);
+        return self::symbols(self::icons() + $icons).self::render('preview/project/preview', $slots);
     }
 
     public static function previewStyles(): string
     {
-        return self::styles().self::read('components/preview/demo/preview.css')
-            .self::read('components/preview/demo/toolbar.css')
+        return self::styles().self::read('components/preview/project/preview.css')
+            .self::read('components/preview/project/toolbar.css')
             .self::read('components/preview/project/controls.css')
-            .self::read('components/preview/demo/inspector.css')
+            .self::read('components/preview/project/inspector.css')
             .self::read('components/preview/code/viewer.css')
-            .self::read('components/preview/demo/page.css')
+            .self::read('components/preview/project/page.css')
+            .str_replace('.document', '#mb-preview .mb-site.document', self::read('components/preview/project/document.css'))
             .str_replace(['.jp-bar', '.jp-places', '.jp-quote'], ['#mb-preview .mb-site.jp-bar', '#mb-preview .mb-site.jp-places', '#mb-preview .mb-site.jp-quote'], self::read('components/preview/demo/sections.css'));
     }
 
@@ -168,19 +170,23 @@ final class Ui
     {
         return 'function defaultJapanText() { return '.json_encode(self::previewText(), JSON_THROW_ON_ERROR | JSON_HEX_TAG).'; }'
             .self::read('components/preview/code/viewer.js')
-            .self::read('components/preview/demo/image.js')
+            .self::read('components/preview/project/image.js')
             .'var japanDesign = '.json_encode(self::previewDesign(), JSON_THROW_ON_ERROR | JSON_HEX_TAG).';'
             .'var japanSections = '.json_encode(self::read('components/preview/demo/sections.css'), JSON_THROW_ON_ERROR | JSON_HEX_TAG).';'
             .self::read('components/preview/demo/page.js')
             .self::read('components/preview/demo/layout.js')
+            .self::read('components/preview/project/inspector.js')
             .self::read('components/color-picker/color-picker.js')
-            .self::read('components/preview/demo/format.js')
-            .self::read('components/preview/demo/editor.js')
+            .self::read('components/preview/project/format.js')
+            .self::read('components/preview/project/editor.js')
             .self::read('components/preview/demo/export.js')
             .self::read('components/tooltip/tooltip.js')
-            .self::read('components/preview/demo/toolbar.js')
+            .self::read('components/preview/project/toolbar.js')
             .self::read('components/preview/project/project.js')
             .self::read('components/preview/project/workspace.js')
+            .'var documentCss = '.json_encode(self::read('components/preview/project/document.css'), JSON_THROW_ON_ERROR | JSON_HEX_TAG).';'
+            .self::read('components/preview/project/document.js')
+            .self::read('components/preview/demo/studio.js')
             .self::read('components/preview/demo/preview.js');
     }
 

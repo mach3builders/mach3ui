@@ -14,10 +14,12 @@ function previewChanges(before, after, names) {
             !previous?.blocks.includes(id) || before.blocks[id] !== after.blocks[id]);
         const removed = previous?.blocks.filter((id) => !page.blocks.includes(id)) ?? [];
         const ordered = previous && page.blocks.join() !== previous.blocks.join();
-        if (previous && !ordered && !changed.length && previous.name === page.name) continue;
+        const visibility = previous && JSON.stringify(previous.visibility) !== JSON.stringify(page.visibility);
+        if (previous && !visibility && !ordered && !changed.length && previous.name === page.name) continue;
         const details = [];
         if (!previous) details.push('Nieuwe pagina');
         else {
+            if (visibility) details.push('Zichtbaarheid gewijzigd');
             if (previous.name !== page.name) details.push('Naam gewijzigd');
             if (ordered && !removed.length && changed.every((id) => previous.blocks.includes(id)))
                 details.push('Volgorde gewijzigd');

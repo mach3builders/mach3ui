@@ -1,5 +1,8 @@
 function createProjectPreview(renderer, onSelection, instance, saveText, saveImage, draftKey, projectAction) {
-    const { initial, parts, names, titleParts, stateOf, paint } = renderer;
+    const { initial, parts, names, titleParts, stateOf, paint, site } = renderer;
+    const defaultMarks = renderer.defaultMarks ?? (() => []);
+    const can = (s,id,action) => !s?.elements || !!s.elements[id]?.capabilities.includes(action);
+    const isImage = (s,id) => renderer.kind(id,s) === 'art';
     const root = document.getElementById('mb-preview'),
         $ = (s) => root.querySelector(s),
         all = (s) => Array.from(root.querySelectorAll(s)),
@@ -25,7 +28,10 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
     const pageAt = (row, id) => {
         if (!row.project) return row;
         const info = row.project.pages.find((p) => p.id === id);
-        return { n: row.n, name: info?.name, blocks: (info?.blocks ?? []).map((key) => scope(row, key)) };
+        return { n: row.n, name: info?.name, blocks: (info?.blocks ?? []).map((key) => {
+            const state = scope(row,key);
+            return info.visibility?.[key] ? { ...state, visible_on: info.visibility[key] } : state;
+        }) };
     };
     const page = () => pageAt(history[idx], pageId);
     const visible = (s) => !s.visible_on || s.visible_on.includes(device);
@@ -44,10 +50,11 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
     };
     const activeKey = () => blockKey(blockId);
     function textOf(s) {
-        return Object.fromEntries(renderer.layout(s).order.map((id) => [id, renderer.value(s, id)]));
+        return Object.fromEntries(renderer.layout(s).order.filter((id) => limit(id,s)).map((id) => [id, renderer.value(s, id)]));
     }
-    const labelOf = (id) => parts[renderer.kind(id)] + (id.match(/\d+$/) ? ' ' + id.match(/\d+$/)[0] : '');
-    const limit = (id) => renderer.fields[renderer.kind(id)]?.limit;
+    const labelOf = (id,s = current()) => s.elements?.[id]?.label ?? (parts[renderer.kind(id,s)] ?? id) + (id.match(/\d+$/) ? ' ' + id.match(/\d+$/)[0] : '');
+    const limit = (id,s = current()) => can(s,id,'text') &&
+        (s.elements?.[id]?.limit ?? renderer.fields[renderer.kind(id,s)]?.limit);
     const templates = Object.fromEntries(
         all('#mb-current .mb-content [data-part]').map((b) => [b.dataset.part, b.cloneNode(true)]),
     );
@@ -55,8 +62,8 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         if (!state) return false;
         return (
             renderer.value(state, part) === value &&
-            JSON.stringify(renderer.marks(state, part) ?? previewDefaultMarks(part, value)) ===
-                JSON.stringify(marks ?? previewDefaultMarks(part, value))
+            JSON.stringify(renderer.marks(state, part) ?? defaultMarks(part, value)) ===
+                JSON.stringify(marks ?? defaultMarks(part, value))
         );
     }
 
@@ -65,7 +72,7 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         if (!target) return false;
         if (version === target.n && latest === history.at(-1).n) return true;
         const base = scope(history[version - 1], target.id);
-        if (!base || version !== latest || target !== scope(history.at(-1), target.id) || version > target.n) return false;
+        if (!base || version !== latest || target.settings !== scope(history.at(-1), target.id)?.settings || version > target.n) return false;
         const fields = (row) =>
             JSON.stringify([renderer.layout(row).order, renderer.value(row, part), renderer.marks(row, part)]);
         const before = fields(base);
@@ -84,19 +91,19 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         let view = s;
         for (const part of renderer.layout(s).order) {
             const row = editor.recall(part, key);
-            if (!row || !row.text || Array.from(row.text).length > limit(part)) continue;
+            if (!row || !row.text || Array.from(row.text).length > limit(part,s)) continue;
             if (!compatible(part, row.version, row.latest, s)) continue;
             if (view === s) view = { ...s, settings: { ...s.settings } };
             view.settings[part] = row.text;
             view.settings[part + '_marks'] = row.marks;
-            if (part === 'title') Object.assign(view, titleParts(row.text));
-            pendingText ||= labelOf(part);
+            if (titleParts && part === 'title') Object.assign(view, titleParts(row.text));
+            pendingText ||= labelOf(part,s);
         }
         return view;
     }
 
     const inspector = renderer.inspector(root, {
-        draftKey: draftKey && activeKey,
+        renderer, page: () => pageId, draftKey: draftKey && activeKey,
         preview(layout) {
             renderer.stack(nodeFor(blockId), workingView(current()), device, layout, templates);
             size();
@@ -109,7 +116,7 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
             const value = JSON.stringify(layout);
             const result = await saveText({
                 pageId, blockId: s.id,
-                part: 'layout',
+                part: 'layout', element: alt !== undefined ? next : undefined,
                 value,
                 alt,
                 device: width,
@@ -143,12 +150,12 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         () =>
             !expired && !browsing &&
             saveImage &&
-            selected === 'art' &&
+            isImage(current(),selected) && can(current(),selected,'replace') &&
             !compare &&
             !editor.active &&
             !inspector.active &&
             $('#mb-code').hidden
-                ? { pageId, blockId, version: current().n, latest: history.at(-1).n }
+                ? { pageId, blockId, element: selected, version: current().n, latest: history.at(-1).n }
                 : null,
         saveImage,
         (message) => {
@@ -164,6 +171,9 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         const doc = history[idx].project;
         return !!doc && Object.values(doc.blocks).some((block) => {
             const key = blockKey(block.id);
+            try {
+                if (key && sessionStorage.getItem(key)) return true;
+            } catch {}
             return renderer.layout(block).order.some((part) => !!editor.recall(part, key));
         });
     }
@@ -231,7 +241,7 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
                         throw new Error('De preview is gewijzigd.');
                     const result = await saveText({
                         pageId, blockId: base.id,
-                        part,
+                        part, element: base.elements ? part : undefined,
                         value,
                         marks,
                         device,
@@ -265,12 +275,14 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
             },
             renderer.marks(base, part),
             activeKey(),
-            { part, version: base.n, latest: editingVersion },
+            { part, pageId, width: device, version: base.n, latest: editingVersion },
             recovery,
+            { site: site ?? renderer.design, defaultMarks, kind:renderer.kind(part,base),
+                link:renderer.fields[renderer.kind(part,base)]?.link, formats:base.elements?.[part]?.formats },
         );
     }
     live.addEventListener('keydown', (event) => {
-        if (event.key === 'F2' && !editor.active && !inspector.active) {
+        if (event.key === 'F2' && event.target.dataset.part && !browsing && !editor.active && !inspector.active) {
             event.preventDefault();
             blockId = event.target.closest('[data-block]')?.dataset.block;
             edit(event.target.dataset.part);
@@ -352,11 +364,12 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         for (let b of all('[data-device]')) b.setAttribute('aria-pressed', +b.dataset.device === device);
         if (
             selected && selected !== 'block' &&
-            (selected === 'art' ? renderer.layout(s).removeArt : !renderer.layout(s).order.includes(selected))
+            (s.elements ? !s.elements[selected] : selected === 'art' ? renderer.layout(s).removeArt : !renderer.layout(s).order.includes(selected))
         )
             selected = '';
         for (let b of all('#mb-current [data-part]')) {
             const id = b.closest('[data-block]')?.dataset.block;
+            if (b.tagName !== 'BUTTON') continue;
             if (browsing) {
                 const state = scope(history[idx], id);
                 const href = renderer.layout(state).items[b.dataset.part]?.href;
@@ -373,10 +386,10 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
             b.setAttribute('aria-pressed', id === blockId && b.dataset.part === selected);
             b.setAttribute(
                 'aria-label',
-                labelOf(b.dataset.part) +
+                labelOf(b.dataset.part,scope(page(),id)) +
                     ' selecteren' +
-                    (b.dataset.part === 'art'
-                        ? ' · ' + renderer.alt(scope(page(), id))
+                    (isImage(scope(page(),id),b.dataset.part)
+                        ? ' · ' + renderer.alt(scope(page(), id),b.dataset.part)
                         : b.textContent.trim()
                           ? ' · ' + b.textContent.trim()
                           : ''),
@@ -385,13 +398,14 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         $('#mb-selected').textContent = compare
             ? 'Terug naar bewerken'
             : selected
-              ? [s.name ?? names[s.type] ?? s.type, s.shared && 'Gedeeld', selected !== 'block' && labelOf(selected)].filter(Boolean).join(' · ')
+              ? [s.name ?? names[s.type] ?? s.type, s.shared && ('Gedeeld op ' + history[idx].project.pages.filter((p) => p.blocks.includes(s.id)).length + ' pagina’s'), selected !== 'block' && labelOf(selected)].filter(Boolean).join(' · ')
               : 'Klik op een element';
-        act('settings').disabled = !!expired || !saveText || !selected || selected === 'block' || compare;
-        inspector.updateActions(selected, renderer.layout(s), !act('settings').disabled);
+        act('selection').dataset.tip = selected ? $('#mb-selected').textContent + ' · Selectie wissen' : 'Selectie wissen';
+        act('settings').disabled = !!expired || !saveText || !selected || selected === 'block' || !can(s,selected,'settings') || compare;
+        inspector.updateActions(selected, renderer.layout(s), !act('settings').disabled,s);
         act('selection').setAttribute('aria-pressed', !!selected || compare);
         act('selection').disabled = !selected && !compare;
-        act('replace').hidden = !saveImage || selected !== 'art' || compare;
+        act('replace').hidden = !saveImage || !isImage(s,selected) || !can(s,selected,'replace') || compare;
         act('edit').hidden = !act('replace').hidden;
         act('edit').disabled = !!expired || !saveText || !limit(selected) || compare;
         act('view').dataset.tip = compare ? 'Vergelijking stoppen of zoomen' : 'Zoomen en vergelijken';
@@ -417,7 +431,7 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
             return;
         }
         const tipText =
-            selected === 'art' && saveImage
+            isImage(current(),selected) && can(current(),selected,'replace') && saveImage
                 ? 'Kies, sleep of plak een JPG, PNG of WebP (max. 10 MB). Of vraag de chat om een illustratie.'
                 : selected
                   ? 'Beschrijf de wijziging in de chat.'
@@ -437,6 +451,8 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         if (notify)
             onSelection({
                 selected: selected || null,
+                element: current().elements?.[selected] ? { id:selected, ...current().elements[selected] } : undefined,
+                site: site && { id:site.id, name:site.name, language:site.language, templates:site.templates },
                 blockId: selected ? blockId : null,
                 pageId,
                 pages: history[idx].project?.pages.map(({id, name, parent_id}) => ({id, name, parent_id})),
@@ -469,7 +485,7 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         change();
     }
     live.addEventListener('keydown', (event) => {
-        if (!compare && event.target.matches('[data-block]') && ['Enter', ' '].includes(event.key)) {
+        if (!browsing && !compare && event.target.matches('[data-block]') && ['Enter', ' '].includes(event.key)) {
             event.preventDefault();
             selectBlock(event.target.dataset.block);
         }
@@ -501,7 +517,7 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
             blockId = owner.dataset.block;
         }
         if (a === 'replace' || a === 'view') return;
-        if (!expired && ev.detail === 2 && saveImage && part === 'art' && !compare) {
+        if (!expired && ev.detail === 2 && saveImage && isImage(current(),part) && can(current(),part,'replace') && !compare) {
             selected = 'art';
             change();
             return chooseImage();
@@ -580,7 +596,8 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         if (project) {
             if (version === 1) pageId = project.home;
             approved = 0;
-            if (Object.values(project.blocks).some((b) => b.settings.image && !images.has(b.settings.image))) return false;
+            if (Object.values(project.blocks).some((b) => (b.settings.image && !images.has(b.settings.image)) ||
+                Object.values(b.settings.media ?? {}).some((m) => m.image && !images.has(m.image)))) return false;
         }
         const row = project ? { n: version, project, patch, cache: new Map() } : blocks
             ? { n: version, blocks: blocks.map((block) => stateOf(version, block.settings, block)) }
@@ -632,8 +649,23 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
         if (editor.active || inspector.active || !draftKey) return;
         let pending;
         try {
+            // A navigation from another client may have moved the cursor during reload.
+            // Show the draft on its original page without writing a navigation or a revision.
+            const project = history[idx].project;
+            if (project) {
+                for (const id of Object.keys(project.blocks)) {
+                    const row = JSON.parse(sessionStorage.getItem(blockKey(id)));
+                    if (!row?.pageId || !project.pages.some((p) => p.id === row.pageId && p.blocks.includes(id))) continue;
+                    if ([390,768,1280].includes(row.width)) device = row.width;
+                    switchPage(row.pageId);
+                    render();
+                    break;
+                }
+            }
             for (const block of page().blocks ?? [page()]) {
-                pending = JSON.parse(sessionStorage.getItem(blockKey(block.id)));
+                const key = blockKey(block.id);
+                pending = JSON.parse(sessionStorage.getItem(key));
+                if (pending?.pageId && pending.pageId !== pageId) pending = null;
                 if (pending && visible(block)) {
                     blockId = block.id;
                     break;
@@ -657,7 +689,7 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
                 return;
             }
             if (
-                pending.part === 'art'
+                base.elements ? !can(base,pending.part,'settings') : pending.part === 'art'
                     ? renderer.layout(base).removeArt
                     : !renderer.layout(base).order.includes(pending.part)
             )
@@ -693,7 +725,9 @@ function createProjectPreview(renderer, onSelection, instance, saveText, saveIma
             hint.textContent = 'Er is een nieuwere versie. Je lokale tekst is niet toegepast.';
             return;
         }
-        go(pending.version - 1);
+        // Restoring an edit must not follow the page targeted by the previous patch.
+        idx = pending.version - 1;
+        change();
         edit(pending.part, pending);
     };
     // A cached card can outlive its server session. Keep the design and code available.

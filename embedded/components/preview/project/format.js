@@ -1,4 +1,4 @@
-function japanLink(value) {
+function previewLink(value) {
     return (
         typeof value === 'string' &&
         new TextEncoder().encode(value).length <= 512 &&
@@ -15,7 +15,7 @@ var previewStyles = {
     color: ['color', /^#[\da-f]{6}$/i],
     background: ['background-color', /^#[\da-f]{6}$/i],
     size: ['font-size', /^(?:[89]|[1-9]\d|1[01]\d|120)px$/],
-    family: ['font-family', { test: (value) => japanDesign.fonts.includes(value) }],
+    family: ['font-family', { test: (value) => typeof value === 'string' && /^[a-zA-Z][a-zA-Z0-9 -]{0,62}$/.test(value) }],
 };
 var previewTags = ['strong', 'em', 's', 'sub', 'sup'];
 function previewMarks(text, marks) {
@@ -31,7 +31,7 @@ function previewMarks(text, marks) {
         if (!Number.isInteger(from) || !Number.isInteger(to) || from < 0 || to > chars.length) continue;
         if (
             !previewTags.includes(key) &&
-            !(key === 'link' && japanLink(value)) &&
+            !(key === 'link' && previewLink(value)) &&
             !(Object.hasOwn(previewStyles, key) && previewStyles[key][1].test(value))
         )
             continue;
@@ -88,16 +88,20 @@ function previewInlineHtml(text, marks) {
     previewInline(box, text, marks);
     return box.innerHTML;
 }
-function bindPreviewFormat(root, field, text, marks, notify) {
+function bindPreviewFormat(root, field, text, marks, notify, options) {
     const bar = root.querySelector('.mb-format');
     const controller = new AbortController();
     const listen = (el, event, handler) => el.addEventListener(event, handler, { signal: controller.signal });
-    const part = japanKind(field.closest('[data-part]').dataset.part);
+    const { kind: part, formats } = options;
+    const palette = options.site;
+    const allows = (key) => !formats || (key === 'clear' ? formats.length > 0 : formats.includes(key));
+    for (const control of bar.querySelectorAll('[data-format]'))
+        (control.closest('label') ?? control).hidden = !allows(control.dataset.format);
     const links = root.querySelector('.mb-link-bar');
     const address = links.querySelector('input');
     const editLink = bar.querySelector('[data-link-command=edit]');
     const unlink = bar.querySelector('[data-link-command=remove]');
-    editLink.hidden = unlink.hidden = !japanDesign.parts[part].link;
+    editLink.hidden = unlink.hidden = formats ? !allows('link') : !options.link;
     const picker = root.querySelector('[data-m3-color-picker]');
     const labels = {
         hue: 'Tint',
@@ -113,7 +117,7 @@ function bindPreviewFormat(root, field, text, marks, notify) {
     const fonts = bar.querySelector('[data-format=family]');
     fonts.replaceChildren(
         new Option('Lettertype', ''),
-        ...japanDesign.fonts.map((name) => new Option(name, name)),
+        ...palette.fonts.map((name) => new Option(name, name)),
     );
     let chars = previewMarks(text, marks),
         start = 0,
@@ -205,6 +209,7 @@ function bindPreviewFormat(root, field, text, marks, notify) {
         paint();
     }
     function apply(key, value) {
+        if (!allows(key)) return;
         if (field.contentEditable === 'false') return;
         if (start === end) {
             root.querySelector('#mb-feedback').textContent = 'Selecteer eerst de tekst die je wilt opmaken.';
@@ -252,11 +257,11 @@ function bindPreviewFormat(root, field, text, marks, notify) {
                   .slice(1)
                   .map((n) => Number(n).toString(16).padStart(2, '0'))
                   .join('')
-            : japanDesign.colors.Inkt;
+            : Object.values(palette.colors)[0];
         const value = selection[0][key];
         openEmbeddedColorPicker(picker, button, {
             value: value ?? (key === 'color' ? inherited : '#ffdf80'),
-            swatches: japanDesign.colors,
+            swatches: palette.colors,
             labels: { ...labels, clear: selection.some((row) => row[key]) ? labels.clear : null },
             signal: controller.signal,
             onCancel: restoreSelection,
@@ -291,7 +296,7 @@ function bindPreviewFormat(root, field, text, marks, notify) {
     listen(unlink, 'click', () => link('remove'));
     listen(links, 'submit', (e) => {
         e.preventDefault();
-        if (!japanLink(address.value.trim())) {
+        if (!previewLink(address.value.trim())) {
             links.querySelector('[role=alert]').textContent =
                 'Gebruik https://, http://, /, #, mailto: of tel:.';
             return;

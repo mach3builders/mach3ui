@@ -138,7 +138,7 @@ function bindPreviewEditor(root, onFinish) {
         get active() {
             return !!draft;
         },
-        start(button, label, original, limit, commit, stored, key, revision, recovery) {
+        start(button, label, original, limit, commit, stored, key, revision, recovery, options) {
             if (draft) return;
             const conflict =
                 recovery && (recovery.latest !== revision.latest || recovery.version !== revision.version);
@@ -148,7 +148,7 @@ function bindPreviewEditor(root, onFinish) {
             box.style.cssText = button.style.cssText;
             box.append(...Array.from(button.childNodes, (node) => node.cloneNode(true)));
             const field = box.matches('.mb-cta, .mb-kicker') ? box.querySelector('span') : box;
-            const initial = stored ?? previewDefaultMarks(revision.part, original);
+            const initial = stored ?? options.defaultMarks(revision.part, original);
             field.contentEditable = 'plaintext-only';
             field.setAttribute('role', 'textbox');
             field.setAttribute('aria-label', label);
@@ -172,6 +172,7 @@ function bindPreviewEditor(root, onFinish) {
                         }
                     }
                 },
+                options,
             );
             button.replaceWith(box);
             draft = {
@@ -197,7 +198,7 @@ function bindPreviewEditor(root, onFinish) {
             if (recovery)
                 feedback.textContent = conflict
                     ? 'De preview is gewijzigd. Controleer je concept. Druk op ' +
-                      (japanKind(revision.part) === 'copy' ? 'Ctrl+Enter' : 'Enter') +
+                      (options.kind === 'copy' ? 'Ctrl+Enter' : 'Enter') +
                       ' om te vervangen of Esc om te verwerpen.'
                     : 'Niet-opgeslagen tekst hersteld. Controleer je wijziging.';
             field.focus();

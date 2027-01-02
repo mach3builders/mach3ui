@@ -87,3 +87,9 @@
 #mb-preview #mb-project-dialog p strong { color: var(--ink); }
 #mb-preview #mb-project-dialog p[role=alert] { color: var(--danger); }
 #mb-preview #mb-pages-list { max-height: clamp(72px, 100dvh - 218px, 300px); }
+
+/* Preserve the viewport at the bottom of long pages, also for shared selections. */
+#mb-preview .mb-line.mb-action { flex-wrap: nowrap; }
+#mb-preview .mb-action .mb-select { min-width: 0; flex-shrink: 1; }
+#mb-preview .mb-action [data-a=approve] { flex: none; }
+#mb-selected { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

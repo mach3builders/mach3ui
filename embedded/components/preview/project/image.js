@@ -52,7 +52,7 @@ function bindPreviewImage(root, getTarget, save, report) {
         try {
             const webp = await compress(file);
             const current = getTarget();
-            if (target.blockId !== current?.blockId || target.version !== current?.version || target.latest !== current?.latest)
+            if (target.element !== current?.element || target.pageId !== current?.pageId || target.blockId !== current?.blockId || target.version !== current?.version || target.latest !== current?.latest)
                 throw new Error('De selectie is gewijzigd. Kies de afbeelding opnieuw.');
             const revision = await save({ ...target, webp });
             if (getTarget()?.latest < revision) report('Afbeelding opgeslagen. Preview bijwerken…');
@@ -92,10 +92,10 @@ function bindPreviewImage(root, getTarget, save, report) {
         upload(event.clipboardData.files[0], target);
     });
     page.addEventListener('dragover', (event) => {
-        if (event.target.closest('.mb-art')) event.preventDefault();
+        if (event.target.closest('.mb-art, .doc-art')) event.preventDefault();
     });
     page.addEventListener('drop', (event) => {
-        const art = event.target.closest('.mb-art');
+        const art = event.target.closest('.mb-art, .doc-art');
         if (!art) return;
         event.preventDefault();
         if (art.getAttribute('aria-pressed') !== 'true') art.click();

@@ -6,8 +6,15 @@ function previewDefaultMarks(part, text) {
 }
 
 // Only this rendering adapter knows the sample layout, typography, artwork and export.
-function createBlockPreview(...callbacks) {
-    return createProjectPreview(japanRenderer(), ...callbacks);
+function createBlockPreview(onSelection, instance, saveText, saveImage, draftKey, projectAction, project) {
+    const site = project?.site;
+    // Older single-block cards and v1 travel projects have no site descriptor.
+    const legacy = !project || !site && project.blocks?.hero?.type === 'hero';
+    const renderer = legacy || site?.renderer === 'japan'
+        ? japanRenderer()
+        : documentRenderer(site, site?.theme === 'studio' ? { court: studioStudy(false), water: studioStudy(true) } : {});
+    renderer.site = site;
+    return createProjectPreview(renderer, onSelection, instance, saveText, saveImage, draftKey, projectAction);
 }
 
 function japanRenderer() {
@@ -329,6 +336,9 @@ function japanRenderer() {
     }
     const colors = { red: '#ba3024', green: '#116647', blue: '#194f9e', black: '#191919', orange: '#b1420a' };
     function stateOf(version, settings, block = {}) {
+        if (block.id && !Object.hasOwn(names,block.type)) {
+            return documentRenderer().stateOf(version,settings,block);
+        }
         const state = { ...initial, ...block, n: version, settings };
         if (version > 1 || block.id) {
             for (const key of ['title', 'copy', 'cta', 'label'])
@@ -358,8 +368,8 @@ function japanRenderer() {
     return {
         initial, parts, names, titleParts, paint, stateOf, mount,
         layout: japanLayout, value: japanValue, marks: japanMarks, alt: japanAlt,
-        kind: japanKind, stack: japanStack, inspector: bindJapanInspector,
-        preferred: 'hero', fields: japanDesign.parts,
+        kind: japanKind, stack: japanStack, inspector: bindPreviewInspector,
+        design: japanDesign, defaultMarks: previewDefaultMarks, preferred: 'hero', fields: japanDesign.parts,
         source: (block, node) => japanSource(block, designVars, node.querySelector('canvas')),
     };
 }

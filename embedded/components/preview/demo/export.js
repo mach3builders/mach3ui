@@ -19,22 +19,25 @@ function japanSource(state, designVars, canvas) {
                 item = layout.items[id] ?? {};
             const value = japanValue(state, id),
                 marks = japanMarks(state, id);
-            const inline = previewInlineHtml(value, marks ?? []);
+            const href = item.href ?? (state.links?.[id] && '/' + state.links[id]);
+            const link = (html) => type !== 'cta' && previewLink(href) && !html.includes('<a ')
+                ? '<a href="' + escape(href) + '">' + html + '</a>' : html;
+            const inline = link(previewInlineHtml(value, marks ?? []));
             const name = 'japan__' + classes[type] + (section ? ' ' + japanField(state, id, layout.order).join(' ') : '') + (layout.items[id] ? ' ' + selector(id) : '');
             if (type === 'title') {
                 const body = marks
                     ? inline
-                    : escape(state.title) + (state.end ? '\n        <em>' + escape(state.end) + '</em>' : '');
+                    : link(escape(value.slice(0,state.end ? -state.end.length-1 : undefined)) + (state.end ? '\n        <em>' + escape(state.end) + '</em>' : ''));
                 return `      <h2 class="${name}${!marks && state.end ? ' japan__title--split' : ''}">\n        ${body}\n      </h2>`;
             }
             if (type === 'copy' && (item.list || value.includes('\n'))) {
                 const box = document.createElement('div');
-                japanParagraphs(box, value, marks ?? [], item.list);
-                return `      <div class="${name}">\n        ${box.innerHTML}\n      </div>`;
+                previewParagraphs(box, value, marks ?? [], item.list);
+                return `      <div class="${name}">\n        ${link(box.innerHTML)}\n      </div>`;
             }
             if (type !== 'cta') return `      <p class="${name}">${inline}</p>`;
-            const tag = japanLink(item.href) ? 'a' : 'button';
-            const attr = tag === 'a' ? 'href="' + escape(item.href) + '"' : 'type="button"';
+            const tag = previewLink(href) ? 'a' : 'button';
+            const attr = tag === 'a' ? 'href="' + escape(href) + '"' : 'type="button"';
             return `      <${tag} ${attr} class="${name}">
         ${inline}
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -64,7 +67,7 @@ ${content}
         const rules = [];
         if (layout.removeArt) rules.push('&__hero { grid-template-columns: 100%; }');
         for (const [id, item] of Object.entries(layout.items)) {
-            const css = japanStyle(id, item, width, id === layout.order.at(-1));
+            const css = previewStyle(id, item, width, id === layout.order.at(-1));
             const declarations = Object.entries(css).map(([k, v]) => k + ': ' + v + ';');
             if (declarations.length) rules.push(`.${selector(id)} { ${declarations.join(' ')} }`);
         }
