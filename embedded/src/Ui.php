@@ -128,6 +128,7 @@ final class Ui
 
         $slots['{{color-picker}}'] = self::colorPicker();
         $slots['{{tooltip}}'] = self::render('tooltip/tooltip', []);
+        $slots['{{project}}'] = self::render('preview/project/controls', $slots);
         $slots['{{inspector}}'] = self::render('preview/demo/inspector', $slots);
         $slots['{{viewer}}'] = self::render('preview/code/viewer', $slots);
 
@@ -138,6 +139,7 @@ final class Ui
     {
         return self::styles().self::read('components/preview/demo/preview.css')
             .self::read('components/preview/demo/toolbar.css')
+            .self::read('components/preview/project/controls.css')
             .self::read('components/preview/demo/inspector.css')
             .self::read('components/preview/code/viewer.css')
             .self::read('components/preview/demo/page.css')
@@ -177,6 +179,8 @@ final class Ui
             .self::read('components/preview/demo/export.js')
             .self::read('components/tooltip/tooltip.js')
             .self::read('components/preview/demo/toolbar.js')
+            .self::read('components/preview/project/project.js')
+            .self::read('components/preview/project/workspace.js')
             .self::read('components/preview/demo/preview.js');
     }
 

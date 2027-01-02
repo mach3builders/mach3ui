@@ -409,6 +409,8 @@
 }
 #mb-preview[data-fill] .mb-shell {
     overflow: auto;
+    border: 0;
+    border-radius: 0;
 }
 #mb-preview[data-fill] :is(.mb-action, .mb-code-tools, .mb-code-foot, #mb-feedback) {
     flex: none;

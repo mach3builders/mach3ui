@@ -296,6 +296,13 @@ async function testPageFooter(page, fill) {
         const blocks = ['navigation', 'hero', 'destinations', 'trips', 'reviews', 'footer'];
         window.show(2, {}, device, null, blocks.map((type) => ({ id: type, type, settings: {} })));
     }, { device: width < 510 ? 390 : 1280, fill });
+    const edges = await page.locator('.mb-shell').evaluate((shell) => {
+        const outer = getComputedStyle(shell);
+        const stage = getComputedStyle(shell.querySelector('#mb-stage'));
+        return [outer.borderWidth, outer.borderRadius, stage.borderBlockStartWidth, stage.borderBlockEndWidth];
+    });
+    assert.deepEqual(edges, fill ? ['0px', '0px', '1px', '1px'] : ['1px', '16px', '1px', '1px']);
+
     const scroll = page.locator('#mb-scroll');
     const button = page.locator('#mb-current [data-block=footer] [data-part=cta]');
     await button.waitFor();

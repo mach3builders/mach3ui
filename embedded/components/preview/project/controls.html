@@ -1,0 +1,31 @@
+<div id="mb-project" class="mb-line" hidden>
+  <button type="button" class="link" data-m3-button id="mb-pages" aria-label="Pagina’s" aria-expanded="false" aria-controls="mb-pages-panel">
+    <span class="mb-icon">{{file-text}}</span><span id="mb-page-name"></span><span class="mb-icon">{{chevron-down}}</span>
+  </button>
+  <button type="button" class="link" data-m3-button data-square data-m3-toggle id="mb-mode" aria-label="Bekijken" aria-pressed="false" data-tip="Bekijken"><span class="mb-icon">{{eye}}</span></button>
+  <div id="mb-pages-panel" class="mb-pop" hidden>
+    <input type="search" aria-label="Pagina zoeken" placeholder="Pagina zoeken…" autocomplete="off">
+    <div id="mb-pages-list" role="group" aria-label="Projectpagina’s"></div>
+    <button type="button" data-m3-button class="link" id="mb-new-page"><span class="mb-icon">{{plus}}</span>Nieuwe pagina</button>
+    <template id="mb-page-item">
+      <button type="button" data-m3-button class="link">
+        <span class="mb-icon">{{file-text}}</span><span class="mb-icon">{{house}}</span><span class="mb-name"></span><span class="mb-icon">{{check}}</span>
+      </button>
+    </template>
+  </div>
+  <dialog id="mb-project-dialog" aria-labelledby="mb-dialog-title">
+    <form>
+      <h2 id="mb-dialog-title"></h2>
+      <div id="mb-page-fields">
+        <label>Paginanaam<input name="page_name" maxlength="64" required autocomplete="off"></label>
+        <label>Onderdeel van<select name="parent_id" class="filled" data-m3-button></select></label>
+      </div>
+      <div id="mb-summary"></div>
+      <p role="alert" hidden></p>
+      <div class="mb-line">
+        <button type="button" data-m3-button class="link">Annuleren</button>
+        <button type="submit" data-m3-button class="primary"></button>
+      </div>
+    </form>
+  </dialog>
+</div>

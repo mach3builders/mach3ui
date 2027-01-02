@@ -1,0 +1,89 @@
+#mb-preview[data-project] .mb-head .mb-brand { margin: 0; }
+#mb-project { margin-right: auto; gap: 4px; min-width: 0; }
+#mb-preview #mb-pages { padding: 0 8px; height: 32px; min-height: 32px; gap: 7px; min-width: 0; }
+#mb-page-name, #mb-pages-list .mb-name { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#mb-page-name { max-width: 16ch; }
+#mb-preview #mb-pages-panel, #mb-preview #mb-project-dialog {
+    background: var(--paper);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 8px 26px rgb(0 0 0 / 16%);
+    font: inherit;
+}
+#mb-pages-panel {
+    position: absolute;
+    top: calc(100% - 3px);
+    left: 16px;
+    padding: 8px;
+    width: min(292px, 100% - 32px);
+    z-index: 4;
+}
+#mb-preview #mb-project :is(input,select) {
+    display: block;
+    margin: 0;
+    font: inherit;
+    width: 100%;
+    padding: 8px 10px;
+    color: var(--ink);
+    background: var(--wash);
+    border: 1px solid var(--line);
+    border-radius: 7px;
+}
+#mb-preview #mb-project :is(input,select):focus-visible { outline: 2px solid var(--ink); }
+#mb-pages-list { margin: 6px 0; overflow: auto; max-height: min(300px, 100dvh - 218px); }
+#mb-pages-list .mb-name { margin-right: auto; }
+#mb-preview #mb-pages-panel button {
+    display: flex;
+    text-align: left;
+    justify-content: flex-start;
+    width: 100%;
+    padding: 7px 10px;
+    min-height: 34px;
+    gap: 9px;
+}
+#mb-preview #mb-pages-panel button[aria-current] { background: var(--wash); font-weight: 600; }
+#mb-preview #mb-new-page { border-top: 1px solid var(--line); }
+#mb-preview #mb-project-dialog { width: min(400px, 100% - 32px); padding: 22px; margin: auto; max-height: 90dvh; }
+#mb-project-dialog::backdrop { background: rgb(0 0 0 / 48%); }
+#mb-project-dialog h2 { font-size: 19px; margin: 0 0 18px; }
+#mb-project-dialog label { display: grid; gap: 6px; margin-top: 14px; }
+#mb-project-dialog .mb-line { gap: 10px; margin-top: 20px; justify-content: flex-end; }
+#mb-project-dialog [role=alert] { color: var(--danger); }
+#mb-summary { overflow-wrap: anywhere; }
+#mb-summary p { margin: 8px 0; }
+#mb-summary small { display: block; margin-top: 14px; font-size: 13px; }
+#mb-preview[data-browse] :is(.mb-tools,.mb-versions,.mb-action) { display:none; }
+#mb-preview[data-browse] #mb-current :is([data-block], [data-part])::after { display:none; }
+#mb-preview[data-browse] #mb-current [data-part]:not([data-destination]) { cursor: auto; }
+#mb-preview[data-browse] #mb-current [data-destination]:hover { text-decoration:underline; }
+#mb-preview[data-browse] #mb-current [data-destination]:focus-visible { outline:2px solid currentColor; }
+@container mb (min-width: 900px) {
+    #mb-pages-panel { left: 150px; }
+}
+@container mb (max-width: 899px) {
+    #mb-preview[data-project]:not([data-editing]) .mb-head { flex-wrap:wrap; gap: 6px; padding: 8px 10px; }
+    #mb-preview[data-project] .mb-toolbar { order:1; flex-basis:100%; justify-content:space-between; }
+    #mb-preview[data-project] .mb-versions::before { display:none; }
+    #mb-preview[data-project][data-editing] .mb-head { min-height: 98px; }
+    #mb-preview[data-project]:has(#mb-code:not([hidden])) .mb-head { min-height: 98px; align-items:flex-start; }
+}
+@container mb (max-width: 660px) {
+    #mb-preview[data-editing] #mb-project { display:none; }
+    #mb-preview[data-project][data-editing] .mb-head, #mb-preview[data-project]:has(#mb-code:not([hidden])) .mb-head { min-height: 92px; }
+}
+@container mb (max-width: 475px) {
+    #mb-preview[data-project]:not([data-editing]) .mb-head .mb-brand { display:none; }
+    #mb-project { flex: 1; }
+    #mb-preview #mb-pages { padding-inline: 3px; }
+    #mb-preview #mb-pages > span:first-child { display:none; }
+}
+
+#mb-preview #mb-pages-panel .mb-icon { flex: 0 0 16px; }
+#mb-preview #mb-pages-list .mb-name { flex: 1 1 auto; text-align: left; }
+#mb-preview #mb-pages-panel [aria-current] .mb-name { font-weight: 600; }
+#mb-preview #mb-project-dialog form { margin: 0; }
+#mb-preview #mb-project-dialog p { font-weight: 400; }
+#mb-preview #mb-project-dialog p strong { color: var(--ink); }
+#mb-preview #mb-project-dialog p[role=alert] { color: var(--danger); }
+#mb-preview #mb-pages-list { max-height: clamp(72px, 100dvh - 218px, 300px); }
